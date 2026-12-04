@@ -44,6 +44,8 @@ import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_600
+import com.dogo.klotinecommercemvvm.ui.theme.Teal_600
 
 @Composable
 fun RoleSwitchScreen(onFinished: () -> Unit) {
@@ -88,7 +90,7 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
                 val depth = sin(theta)
                 OrbitIcon(
                     icon = R.drawable.ic_role_admin,
-                    colors = listOf(Blue_500, Color(0xFF2F8FD0)),
+                    colors = listOf(Blue_500, Blue_600),
                     x = cos(theta) * 78f,
                     y = depth * 30f,
                     scale = 1f + 0.22f * depth,
@@ -96,7 +98,7 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
                 )
                 OrbitIcon(
                     icon = R.drawable.ic_role_client,
-                    colors = listOf(Teal_500, Color(0xFF35B47A)),
+                    colors = listOf(Teal_500, Teal_600),
                     x = -cos(theta) * 78f,
                     y = -depth * 30f,
                     scale = 1f - 0.22f * depth,

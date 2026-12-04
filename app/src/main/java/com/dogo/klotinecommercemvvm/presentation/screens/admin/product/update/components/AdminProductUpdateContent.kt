@@ -34,7 +34,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultButton
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTextField
@@ -71,7 +71,7 @@ fun AdminProductUpdateContent(paddingValues: PaddingValues, vm: AdminProductUpda
         ) {
             //image1
             if (!state.image1.isNullOrBlank()){
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(125.dp)
                         .clip(CircleShape)
@@ -101,7 +101,7 @@ fun AdminProductUpdateContent(paddingValues: PaddingValues, vm: AdminProductUpda
 
             //image2
             if (!state.image2.isNullOrBlank()){
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(125.dp)
                         .clip(CircleShape)

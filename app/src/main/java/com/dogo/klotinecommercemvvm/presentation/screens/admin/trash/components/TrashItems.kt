@@ -33,7 +33,7 @@ fun TrashProductItem(
         image = product.image1,
         title = product.name,
         description = "Eliminado: ${formatDeletedAt(product.deletedAt)}",
-        price = product.price.toString(),
+        price = product.price,
         imageOnSide = true,
         actions = {
             RestoreButton(

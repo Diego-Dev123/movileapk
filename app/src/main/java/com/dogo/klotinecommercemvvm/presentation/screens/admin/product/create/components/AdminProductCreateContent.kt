@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultButton
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTextField
@@ -72,7 +72,7 @@ fun AdminProductCreateContent(paddingValues: PaddingValues, vm: AdminProductCrea
         ) {
             //image1
             if (!state.image1.isNullOrBlank()){
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(125.dp)
                         .clip(CircleShape)
@@ -101,7 +101,7 @@ fun AdminProductCreateContent(paddingValues: PaddingValues, vm: AdminProductCrea
 
             //image2
             if (!state.image2.isNullOrBlank()){
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(125.dp)
                         .clip(CircleShape)

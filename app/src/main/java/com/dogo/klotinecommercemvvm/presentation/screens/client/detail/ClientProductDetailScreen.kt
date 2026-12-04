@@ -8,6 +8,6 @@ import com.dogo.klotinecommercemvvm.presentation.screens.client.detail.component
 @Composable
 fun ClientProductDetailScreen(navController: NavHostController, productParam: String){
     Scaffold() {paddingValues ->
-        ClientProductDetailContent(paddingValues)
+        ClientProductDetailContent(paddingValues, onBack = { navController.popBackStack() })
     }
 }

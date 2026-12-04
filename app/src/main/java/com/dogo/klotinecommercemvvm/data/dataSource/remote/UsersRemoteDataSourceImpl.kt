@@ -11,6 +11,8 @@ import java.io.File
 
 class UsersRemoteDataSourceImpl(private val usersService: UsersService): UsersRemoteDataSource {
 
+    override suspend fun findById(id: String): Response<User> = usersService.findById(id)
+
     override suspend fun update(id: String, user: User): Response<User> = usersService.update(id, user)
     override suspend fun updatewithImage(
         id: String,

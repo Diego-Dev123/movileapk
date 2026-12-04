@@ -13,6 +13,9 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.admin.AdminScreen
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientScreen
+import com.dogo.klotinecommercemvvm.ui.theme.BlueDeep
+import com.dogo.klotinecommercemvvm.ui.theme.BlueTint
+import com.dogo.klotinecommercemvvm.ui.theme.NavUnselected
 
 @Composable
 fun RowScope.AdminButtonBarItem(
@@ -31,8 +34,11 @@ fun RowScope.AdminButtonBarItem(
             it.route == screen.route
         } == true,
         colors = NavigationBarItemDefaults.colors(
-            unselectedIconColor = LocalContentColor.current.copy(alpha = 0.4f),
-            unselectedTextColor = LocalContentColor.current.copy(alpha = 0.4f)
+            selectedIconColor = BlueDeep,
+            selectedTextColor = BlueDeep,
+            indicatorColor = BlueTint,
+            unselectedIconColor = NavUnselected,
+            unselectedTextColor = NavUnselected
         ),
 
         onClick = {

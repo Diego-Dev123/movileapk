@@ -17,4 +17,6 @@ object Graph {
     const val CLIENT_PRODUCT = "client_product_graph"
     const val PROFILE = "profile_graph"
 
+    const val SHOPPING_BAG = "shopping_bag_graph"
+
 }

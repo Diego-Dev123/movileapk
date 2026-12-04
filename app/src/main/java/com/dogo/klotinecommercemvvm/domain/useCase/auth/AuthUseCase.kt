@@ -6,5 +6,6 @@ data class AuthUseCase(
   val saveSession: SaveSessionUseCase,
   val getSessionData: GetSessionDataUseCase,
   val logout: logoutUseCase,
-  val updateSession: UpdateSessionUseCase
+  val updateSession: UpdateSessionUseCase,
+  val updateAddressSession: UpdateAddressSessionUseCase
 );

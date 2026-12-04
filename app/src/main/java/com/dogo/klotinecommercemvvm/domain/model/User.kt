@@ -14,7 +14,9 @@ data class User(
     @SerializedName(value = "password") val password: String? = null,
     @SerializedName(value = "image") var image: String? = null,
     @SerializedName(value = "notification_token") val notificationToken: String? = null,
-    @SerializedName(value = "roles") val roles: List<Rol>? = null
+    @SerializedName(value = "roles") val roles: List<Rol>? = null,
+    // dirección de entrega elegida: solo vive en la sesión local (Gson no envía nulos al backend)
+    @SerializedName(value = "address") var address: Address? = null
 ){
     fun toJson(): String  = Gson().toJson(User(
         id,

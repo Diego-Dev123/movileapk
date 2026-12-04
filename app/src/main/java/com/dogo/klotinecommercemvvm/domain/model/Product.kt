@@ -17,26 +17,11 @@ data class Product(
     @SerializedName("imageToUpdate[]")val imageToUpdate: List<Int>? = listOf()
 
 ): Serializable {
-    fun toJson(): String = Gson().toJson(
-        Product(
-            id,
-            name,
-            description,
-            price,
-            if (!image1.isNullOrBlank()) {
-                URLEncoder.encode(image1, StandardCharsets.UTF_8.toString())
-            } else {
-                ""
-            },
-            if (!image2.isNullOrBlank()) {
-                URLEncoder.encode(image2, StandardCharsets.UTF_8.toString())
-            } else {
-                ""
-            },
-            idCategory,
-            imageToUpdate
-        )
-    )
+    // El resultado viaja como argumento de una ruta de navegación: se codifica completo para que un
+    // "/", "?" o "#" en cualquier campo no rompa la ruta. Navigation lo decodifica al leerlo.
+    fun toJson(): String = URLEncoder
+        .encode(Gson().toJson(this), StandardCharsets.UTF_8.toString())
+        .replace("+", "%20") // Navigation no convierte "+" en espacio
 
     companion object {
         fun fromJson(data: String): Product = Gson().fromJson(data, Product::class.java)

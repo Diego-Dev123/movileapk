@@ -57,7 +57,8 @@ class AdminCategoryListViewModel @Inject constructor(
         val id = category.id ?: return
         deleteCandidate = DeleteCandidate(category)
         viewModelScope.launch {
-            val count = when (val result = productsUseCase.findBysCategory(id).first()) {
+            //el conteo debe venir confirmado por el servidor, no de la caché
+            val count = when (val result = productsUseCase.findBysCategory(id, emitCachedFirst = false).first()) {
                 is Resource.Success -> result.data.size
                 else -> null
             }

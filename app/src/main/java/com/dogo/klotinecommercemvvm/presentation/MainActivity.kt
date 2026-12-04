@@ -2,7 +2,9 @@ package com.dogo.klotinecommercemvvm.presentation
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -29,7 +31,12 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        //barras del sistema siempre en estilo claro (iconos oscuros sobre fondo claro): con el estilo
+        //automático el modo oscuro del teléfono dejaba los iconos blancos sobre la app clara
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(NAV_BAR_LIGHT_SCRIM, NAV_BAR_DARK_SCRIM)
+        )
         setContent {
             KlotinEcommerceMVVMTheme {
                 val navController = rememberNavController()
@@ -57,5 +64,9 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_ROLE_SWITCH = "role_switch"
+
+        //mismos valores que usa enableEdgeToEdge() por defecto para la barra de navegación en modo claro
+        private val NAV_BAR_LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+        private val NAV_BAR_DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
     }
 }

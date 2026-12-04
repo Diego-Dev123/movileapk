@@ -14,5 +14,6 @@ interface ProductsLocalDataSource {
     suspend fun update(id: String, name: String, description: String, image1: String, image2: String, price: Double)
     suspend fun delete(id: String)
     suspend fun deleteByCategory(idCategory: String)
+    suspend fun sync(upserts: List<ProductEntity>, deletedIds: List<String>)
 
 }

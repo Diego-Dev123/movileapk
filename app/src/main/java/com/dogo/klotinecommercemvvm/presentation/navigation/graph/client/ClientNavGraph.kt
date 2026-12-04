@@ -6,7 +6,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
 import com.dogo.klotinecommercemvvm.presentation.navigation.graph.profile.ProfileNavGraph
+import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientCategoryScreen
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientScreen
+import com.dogo.klotinecommercemvvm.presentation.navigation.transition.WarmTransitions
 import com.dogo.klotinecommercemvvm.presentation.screens.client.category.list.ClientCategoryListScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.client.product.list.ClientProductListScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.profile.info.ProfileScreen
@@ -21,7 +23,16 @@ fun ClientNavGraph(navController: NavHostController){
         composable(route = ClientScreen.productList.route){
             ClientProductListScreen(navController)
         }
-        composable(route = ClientScreen.categoryList.route){
+        composable(
+            route = ClientScreen.categoryList.route,
+            //solo al entrar/volver de una categoría; el resto de la navegación (pestañas) conserva su transición
+            exitTransition = {
+                if (targetState.destination.route == ClientCategoryScreen.ProductList.route) WarmTransitions.exit else null
+            },
+            popEnterTransition = {
+                if (initialState.destination.route == ClientCategoryScreen.ProductList.route) WarmTransitions.popEnter else null
+            }
+        ){
             ClientCategoryListScreen(navController)
         }
         composable(route = ClientScreen.profile.route){
@@ -31,5 +42,6 @@ fun ClientNavGraph(navController: NavHostController){
         ProfileNavGraph(navController)
         ClientCategoryNavGraph(navController)
         ClientProductNavGraph(navController)
+        ShoppingBagNavGraph(navController)
     }
 }

@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultButton
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTextField
@@ -64,7 +64,7 @@ fun AdminCategoryUpdateContent(paddingValues: PaddingValues,  vm: AdminCategoryU
         Spacer(modifier = Modifier.height(50.dp))
 
         if (!state.image.isNullOrBlank()){
-            AsyncImage(
+            AppAsyncImage(
                 modifier = Modifier
                     .size(150.dp)
                     .align(Alignment.CenterHorizontally)

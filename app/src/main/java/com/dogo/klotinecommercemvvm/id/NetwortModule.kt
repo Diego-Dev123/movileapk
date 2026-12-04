@@ -3,8 +3,10 @@ package com.dogo.klotinecommercemvvm.id
 import android.util.Log
 import com.dogo.klotinecommercemvvm.core.Config.BASE_URL
 import com.dogo.klotinecommercemvvm.data.dataSource.local.dataStore.AuthDataStore
+import com.dogo.klotinecommercemvvm.data.dataSource.remote.service.AddressService
 import com.dogo.klotinecommercemvvm.data.dataSource.remote.service.AuthService
 import com.dogo.klotinecommercemvvm.data.dataSource.remote.service.CategoriesService
+import com.dogo.klotinecommercemvvm.data.dataSource.remote.service.GeoService
 import com.dogo.klotinecommercemvvm.data.dataSource.remote.service.ProductService
 import com.dogo.klotinecommercemvvm.data.dataSource.remote.service.UsersService
 import dagger.Module
@@ -69,5 +71,16 @@ object NetworModule {
     @Singleton
     fun provideProductService(retrofit: Retrofit): ProductService {
         return retrofit.create(ProductService::class.java)
+    }
+    @Provides
+    @Singleton
+    fun provideAddressService(retrofit: Retrofit): AddressService {
+        return retrofit.create(AddressService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGeoService(retrofit: Retrofit): GeoService {
+        return retrofit.create(GeoService::class.java)
     }
 }

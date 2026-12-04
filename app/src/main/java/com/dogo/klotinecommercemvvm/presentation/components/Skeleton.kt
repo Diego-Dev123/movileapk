@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,15 +20,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+private val SkeletonColor = Color(0xFFD9DCE3)
 
 @Composable
 fun SkeletonList(
@@ -39,13 +42,13 @@ fun SkeletonList(
     count: Int = 6
 ) {
     val transition = rememberInfiniteTransition(label = "skeleton")
-    val alpha by transition.animateFloat(
+    val alpha = transition.animateFloat(
         initialValue = 0.45f,
         targetValue = 0.95f,
         animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "skeletonAlpha"
     )
-    val color = Color(0xFFD9DCE3).copy(alpha = alpha)
+    //el State se pasa sin leerse: solo la fase de dibujo lo consulta, así la lista no se recompone en cada frame
 
     Column(
         modifier = modifier
@@ -56,18 +59,25 @@ fun SkeletonList(
             .semantics { contentDescription = "Cargando" }
     ) {
         repeat(count) {
-            if (imageOnSide) SkeletonSideCard(color) else SkeletonTopCard(color)
+            if (imageOnSide) SkeletonSideCard(alpha) else SkeletonTopCard(alpha)
         }
     }
 }
 
 @Composable
-private fun SkeletonBlock(color: Color, modifier: Modifier, radius: Dp = 8.dp) {
-    Spacer(modifier = modifier.background(color, RoundedCornerShape(radius)))
+private fun SkeletonBlock(alpha: State<Float>, modifier: Modifier, radius: Dp = 8.dp) {
+    Spacer(
+        modifier = modifier.drawBehind {
+            drawRoundRect(
+                color = SkeletonColor.copy(alpha = alpha.value),
+                cornerRadius = CornerRadius(radius.toPx())
+            )
+        }
+    )
 }
 
 @Composable
-private fun SkeletonSideCard(color: Color) {
+private fun SkeletonSideCard(alpha: State<Float>) {
     SkeletonCardFrame {
         Row(
             modifier = Modifier
@@ -75,26 +85,26 @@ private fun SkeletonSideCard(color: Color) {
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SkeletonBlock(color, Modifier.size(90.dp), 12.dp)
+            SkeletonBlock(alpha, Modifier.size(90.dp), 12.dp)
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 12.dp)
             ) {
-                SkeletonBlock(color, Modifier.fillMaxWidth(0.6f).height(16.dp))
-                SkeletonBlock(color, Modifier.padding(top = 8.dp).fillMaxWidth().height(12.dp))
-                SkeletonBlock(color, Modifier.padding(top = 6.dp).fillMaxWidth(0.4f).height(12.dp))
+                SkeletonBlock(alpha, Modifier.fillMaxWidth(0.6f).height(16.dp))
+                SkeletonBlock(alpha, Modifier.padding(top = 8.dp).fillMaxWidth().height(12.dp))
+                SkeletonBlock(alpha, Modifier.padding(top = 6.dp).fillMaxWidth(0.4f).height(12.dp))
             }
-            SkeletonBlock(color, Modifier.padding(start = 12.dp).size(36.dp), 18.dp)
+            SkeletonBlock(alpha, Modifier.padding(start = 12.dp).size(36.dp), 18.dp)
         }
     }
 }
 
 @Composable
-private fun SkeletonTopCard(color: Color) {
+private fun SkeletonTopCard(alpha: State<Float>) {
     SkeletonCardFrame {
         Column {
-            SkeletonBlock(color, Modifier.fillMaxWidth().height(120.dp), 0.dp)
+            SkeletonBlock(alpha, Modifier.fillMaxWidth().height(120.dp), 0.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -102,10 +112,10 @@ private fun SkeletonTopCard(color: Color) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    SkeletonBlock(color, Modifier.fillMaxWidth(0.5f).height(16.dp))
-                    SkeletonBlock(color, Modifier.padding(top = 8.dp).fillMaxWidth(0.8f).height(12.dp))
+                    SkeletonBlock(alpha, Modifier.fillMaxWidth(0.5f).height(16.dp))
+                    SkeletonBlock(alpha, Modifier.padding(top = 8.dp).fillMaxWidth(0.8f).height(12.dp))
                 }
-                SkeletonBlock(color, Modifier.padding(start = 12.dp).width(36.dp).height(36.dp), 18.dp)
+                SkeletonBlock(alpha, Modifier.padding(start = 12.dp).width(36.dp).height(36.dp), 18.dp)
             }
         }
     }

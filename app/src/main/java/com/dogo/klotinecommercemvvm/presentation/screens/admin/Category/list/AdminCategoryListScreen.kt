@@ -15,6 +15,8 @@ import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.list.components.DeleteCategory
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.list.components.DeleteCategoryDialog
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.list.components.GetCategories
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
+import androidx.compose.ui.graphics.Color
 
 
 @Composable
@@ -26,6 +28,8 @@ fun AdminCategoryListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 modifier = Modifier.padding(bottom = 80.dp),
+                containerColor = Blue_800,
+                contentColor = Color.White,
                 onClick = {
                     navController.navigate(route = Graph.ADMIN_CATEGORY)
                 }

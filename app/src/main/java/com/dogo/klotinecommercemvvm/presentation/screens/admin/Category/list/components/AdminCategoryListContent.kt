@@ -28,8 +28,10 @@ fun AdminCategoryListContent(
         //espacio para que la barra de navegación y el botón + no tapen la última categoría
         contentPadding = PaddingValues(bottom = 160.dp)
     ) {
+        //clave estable por id: Compose reutiliza los items existentes en vez de recomponer toda la lista
         items(
-            items = categories
+            items = categories,
+            key = { it.id.orEmpty() }
         ){
             category ->
             AdminCategoryListItem(navController, category, onDelete)

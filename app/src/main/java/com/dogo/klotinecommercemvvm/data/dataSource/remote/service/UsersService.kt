@@ -8,6 +8,7 @@ import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.FormUrlEncoded
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -15,6 +16,10 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 
 interface UsersService {
+
+    //datos actuales del usuario (nombre, teléfono, foto...): la sesión guardada en el dispositivo puede estar desactualizada
+    @GET("users/{id}")
+    suspend fun findById(@Path("id") id: String): Response<User>
 
     @PUT("users/update/{id}")
     suspend fun update(

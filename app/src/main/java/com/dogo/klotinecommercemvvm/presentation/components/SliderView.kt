@@ -1,51 +1,152 @@
 package com.optic.ecommerceappmvvm.presentation.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil3.compose.rememberAsyncImagePainter
-import coil3.request.ImageRequest
-import coil3.size.Scale
-import com.dogo.klotinecommercemvvm.R
+import androidx.compose.ui.unit.sp
+import coil3.compose.SubcomposeAsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.rememberAppImageRequest
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
 
+private val PhotoShape = RoundedCornerShape(20.dp)
+private val PlaceholderText = Color(0xFF6B7280)
 
+/**
+ * Carrusel de fotos del producto.
+ *
+ * Las fotos de catálogo llegan con proporciones y fondos muy distintos (cuadradas, apaisadas, PNG con
+ * transparencia, fotos de estudio oscuras), así que no se recortan ni se estiran: cada foto se muestra
+ * completa, con su proporción real, centrada y con esquinas redondeadas sobre el fondo del contenedor.
+ * El fondo lo pone quien usa el slider (en el detalle, un degradado azul muy suave).
+ *
+ * @param contentPadding espacio alrededor de la foto (para dejar libres los botones superiores y los puntos).
+ */
 @Composable
-fun SliderView(state: PagerState, images: List<String>) {
-
+fun SliderView(
+    state: PagerState,
+    images: List<String>,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
+) {
     HorizontalPager(
         state = state,
-        modifier = Modifier
-            .height(325.dp)
-            .fillMaxWidth()
-            .background(color = Color.Gray)
+        modifier = modifier
     ) { page ->
-        val painter = rememberAsyncImagePainter(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(images[page])
-                .scale(Scale.FILL)
-                .build(),
-            placeholder = painterResource(R.drawable.user_image) // ← forma correcta
+        ProductPhoto(
+            url = images[page],
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
         )
+    }
+}
 
+@Composable
+private fun ProductPhoto(url: String, modifier: Modifier) {
+    if (url.isBlank()) {
+        PhotoPlaceholder(modifier, "Sin imagen")
+        return
+    }
+
+    //sin crossfade de Coil: el fundido de entrada se hace aquí, sobre la foto ya medida
+    val request = rememberAppImageRequest(url, crossfade = false)
+
+    SubcomposeAsyncImage(
+        model = request,
+        contentDescription = "Foto del producto",
+        modifier = modifier,
+        loading = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(30.dp),
+                    color = Blue_500,
+                    strokeWidth = 2.5.dp
+                )
+            }
+        },
+        error = { PhotoPlaceholder(Modifier.fillMaxSize(), "Imagen no disponible") },
+        success = { success ->
+            val size = success.painter.intrinsicSize
+            val ratio = if (size.isSpecified && size.width > 0f && size.height > 0f) size.width / size.height else 1f
+            val fade = remember { Animatable(0f) }
+            LaunchedEffect(Unit) { fade.animateTo(1f, tween(250)) }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = fade.value },
+                contentAlignment = Alignment.Center
+            ) {
+                //la caja toma exactamente la proporción de la foto, así las esquinas redondeadas
+                //quedan sobre la foto y no sobre el espacio vacío que sobraría con ContentScale.Fit
+                Image(
+                    painter = success.painter,
+                    contentDescription = "Foto del producto",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .aspectRatio(ratio)
+                        .clip(PhotoShape)
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun PhotoPlaceholder(modifier: Modifier, message: String) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+    ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .size(76.dp)
+                .background(Color.White.copy(alpha = 0.75f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painter,
+            Icon(
+                modifier = Modifier.size(36.dp),
+                imageVector = Icons.Default.ShoppingCart,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize()
+                tint = Blue_500
             )
         }
+        Text(
+            text = message,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = PlaceholderText
+        )
     }
 }

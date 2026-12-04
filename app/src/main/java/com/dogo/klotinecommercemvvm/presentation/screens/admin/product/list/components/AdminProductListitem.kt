@@ -13,11 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.domain.model.Product
-import com.dogo.klotinecommercemvvm.presentation.components.CardActionButton
+import com.dogo.klotinecommercemvvm.presentation.components.DeleteActionButton
+import com.dogo.klotinecommercemvvm.presentation.components.EditActionButton
 import com.dogo.klotinecommercemvvm.presentation.components.ItemCard
-import androidx.compose.ui.graphics.Color
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.admin.AdminCategoryScreen
 
 @Composable
@@ -26,7 +25,7 @@ fun AdminProductListItem(navController: NavHostController, product: Product, onD
         image = product.image1,
         title = product.name,
         description = product.description,
-        price = product.price.toString(),
+        price = product.price,
         imageOnSide = true,
         actions = {
             Column(
@@ -34,17 +33,13 @@ fun AdminProductListItem(navController: NavHostController, product: Product, onD
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 //editar
-                CardActionButton(
-                    iconRes = R.drawable.edit,
-                    tint = Color(0xFF4F46E5),
+                EditActionButton(
                     onClick = {
                         navController.navigate(route = AdminCategoryScreen.ProductUpdate.passProduct(product.toJson()))
                     }
                 )
                 //eliminar
-                CardActionButton(
-                    iconRes = R.drawable.trash,
-                    tint = Color(0xFFDC2626),
+                DeleteActionButton(
                     onClick = {
                         onDelete(product)
                     }

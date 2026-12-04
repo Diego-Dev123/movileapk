@@ -18,7 +18,8 @@ fun ClientProductByCategoryListContent(navController: NavHostController, padding
             .padding(paddingValues = paddingValues)
             .fillMaxSize()
     ) {
-        items(items = products){product ->
+        //clave estable por id: Compose reutiliza los items existentes en vez de recomponer toda la lista
+        items(items = products, key = { it.id.orEmpty() }){product ->
             ClientProductByCategoryListItem(navController, product
                 )
 
