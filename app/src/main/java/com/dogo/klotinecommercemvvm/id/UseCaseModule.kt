@@ -1,14 +1,30 @@
 package com.dogo.klotinecommercemvvm.id
 
+import com.dogo.klotinecommercemvvm.domain.repository.AddressRepository
 import com.dogo.klotinecommercemvvm.domain.repository.AuthRepository
 import com.dogo.klotinecommercemvvm.domain.repository.CategoriesRepository
 import com.dogo.klotinecommercemvvm.domain.repository.ProductRepository
+import com.dogo.klotinecommercemvvm.domain.repository.ShoppingBagRepository
 import com.dogo.klotinecommercemvvm.domain.repository.UsersRepository
+import com.dogo.klotinecommercemvvm.domain.useCase.address.AddressUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.address.CreateAddressUsecase
+import com.dogo.klotinecommercemvvm.domain.useCase.address.DeleteAddressUsecase
+import com.dogo.klotinecommercemvvm.domain.useCase.address.FindByUserAddressUsecase
+import com.dogo.klotinecommercemvvm.domain.useCase.address.UpdateAddressUsecase
+import com.dogo.klotinecommercemvvm.domain.repository.LocationRepository
+import com.dogo.klotinecommercemvvm.domain.useCase.location.GetCurrentLocationUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.location.GetDepartmentsUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.location.LocationUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.location.GeocodeAddressUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.location.GeocodeMunicipalityUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.location.ReverseGeocodeUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.location.SearchAddressUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.AuthUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.GetSessionDataUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.LoginUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.RegisterUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.SaveSessionUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.auth.UpdateAddressSessionUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.UpdateSessionUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.auth.logoutUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.categories.CategoriesUseCase
@@ -28,6 +44,12 @@ import com.dogo.klotinecommercemvvm.domain.useCase.products.FindByCategoryUseCas
 import com.dogo.klotinecommercemvvm.domain.useCase.products.ProductsUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.products.UpdateProductUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.products.UpdateWithImageProductUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.AddUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.DeleteUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.FindAllShoppingBagUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.FindByIdShoppingBagUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.ShoppingBagUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.users.GetUserUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.users.UpdateUsersUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.users.UpdateUsersWithImageUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.users.UsersUseCase
@@ -47,12 +69,13 @@ object UseCaseModule {
         saveSession = SaveSessionUseCase(authRepository),
         getSessionData = GetSessionDataUseCase(authRepository),
         logout = logoutUseCase(authRepository),
-        updateSession = UpdateSessionUseCase(authRepository)
-
+        updateSession = UpdateSessionUseCase(authRepository),
+        updateAddressSession = UpdateAddressSessionUseCase(authRepository)
     )
 
     @Provides
     fun provideUsersUseCase(usersRepository: UsersRepository) = UsersUseCase(
+        getUser = GetUserUseCase(usersRepository),
         updateUser = UpdateUsersUseCase(usersRepository),
         updateUserWithImage = UpdateUsersWithImageUseCase(usersRepository)
     )
@@ -78,6 +101,32 @@ object UseCaseModule {
         findAll = FindAllUseCase(productRepository),
         getTrash = GetTrashProductsUseCase(productRepository),
         restoreProduct = RestoreProductUseCase(productRepository)
+    )
+
+    @Provides
+    fun provideShoppingBagsUseCase(shoppingBagRepository: ShoppingBagRepository) = ShoppingBagUseCase(
+        add = AddUseCase(shoppingBagRepository),
+        delete = DeleteUseCase(shoppingBagRepository),
+        findAll = FindAllShoppingBagUseCase(shoppingBagRepository),
+        findById = FindByIdShoppingBagUseCase(shoppingBagRepository)
+    )
+
+    @Provides
+    fun provideAddressUseCase(addressRepository: AddressRepository) = AddressUseCase(
+        createAddress = CreateAddressUsecase(addressRepository),
+        updateAddress = UpdateAddressUsecase(addressRepository),
+        findByUserAddress = FindByUserAddressUsecase(addressRepository),
+        deleteAddress = DeleteAddressUsecase(addressRepository)
+    )
+
+    @Provides
+    fun provideLocationUseCase(locationRepository: LocationRepository) = LocationUseCase(
+        getDepartments = GetDepartmentsUseCase(locationRepository),
+        searchAddress = SearchAddressUseCase(locationRepository),
+        geocodeAddress = GeocodeAddressUseCase(locationRepository),
+        geocodeMunicipality = GeocodeMunicipalityUseCase(locationRepository),
+        reverseGeocode = ReverseGeocodeUseCase(locationRepository),
+        getCurrentLocation = GetCurrentLocationUseCase(locationRepository)
     )
 
 

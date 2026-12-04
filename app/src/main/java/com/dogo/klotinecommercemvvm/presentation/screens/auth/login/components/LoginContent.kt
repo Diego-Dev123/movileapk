@@ -57,7 +57,6 @@ import com.dogo.klotinecommercemvvm.presentation.components.JumpingCart
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.auth.AuthScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.auth.login.LoginViewModel
 import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_700
 import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
 import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -145,7 +144,7 @@ fun LoginContent(navController: NavHostController, padingValues: PaddingValues, 
                             onValueChange = { text ->
                                 vm.onPasswordInput(text)
                             },
-                            label = "Contrasena",
+                            label = "Contraseña",
                             icon = Icons.Default.Lock,
                             keyboardType = KeyboardType.Password,
                             hideText = true,

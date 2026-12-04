@@ -2,7 +2,6 @@ package com.dogo.klotinecommercemvvm.presentation.screens.client.product.list.co
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.domain.util.Resource
@@ -15,9 +14,7 @@ import com.dogo.klotinecommercemvvm.presentation.screens.client.product.list.Cli
 @Composable
 fun GetProducts(navController: NavHostController,paddingValues: PaddingValues,vm: ClientProductListViewModel = hiltViewModel()){
 
-    LaunchedEffect(Unit) {
-        vm.getProducts()
-    }
+    //la carga inicial la dispara el init del ViewModel; repetirla aquí duplicaba la petición
     when(val response = vm.productsResponse){
         Resource.Loading -> SkeletonList(paddingValues = paddingValues, imageOnSide = true)
         is Resource.Success -> {

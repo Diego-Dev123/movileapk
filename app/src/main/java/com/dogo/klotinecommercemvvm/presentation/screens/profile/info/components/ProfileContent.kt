@@ -1,5 +1,10 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.profile.info.components
 
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.Role
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
 import android.app.Activity
 import android.content.Intent
 
@@ -54,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil3.Image
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.presentation.MainActivity
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultButton
 import com.dogo.klotinecommercemvvm.presentation.components.DialogCapturePicture
@@ -67,6 +72,16 @@ fun ProfileContent(paddingValues: PaddingValues, navController: NavHostControlle
 
 
     val activity = LocalActivity.current as? Activity
+
+    //abrir la edición del perfil: lo dispara el botón, la foto y los datos editables (nombre y teléfono)
+    val openEdit: () -> Unit = {
+        vm.user?.let { user ->
+            navController.navigate(route = "${Graph.PROFILE}/${user.toJson()}") {
+                //evita abrir dos veces la pantalla si se toca rápido varias veces
+                launchSingleTop = true
+            }
+        }
+    }
 
 
 
@@ -120,24 +135,37 @@ fun ProfileContent(paddingValues: PaddingValues, navController: NavHostControlle
             }
 
 
-            if (!vm.user?.image.isNullOrBlank()){
-                AsyncImage(
+            //tocar la foto también abre la edición; el lápiz indica que se puede editar
+            Box(
+                modifier = Modifier
+                    .size(150.dp)
+                    .align(Alignment.CenterHorizontally)
+            ) {
+                val avatarModifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = "Editar perfil", role = Role.Button, onClick = openEdit)
+
+                if (!vm.user?.image.isNullOrBlank()){
+                    AppAsyncImage(
+                        modifier = avatarModifier,
+                        model = vm.user?.image,
+                        contentDescription = "",
+                        contentScale = ContentScale.Crop,
+                    )
+                } else{
+                    Image(
+                        modifier = avatarModifier,
+                        painter = painterResource(id = R.drawable.user_image),
+                        contentDescription = ""
+                    )
+                }
+
+                EditBadge(
+                    onClick = openEdit,
                     modifier = Modifier
-                        .size(150.dp)
-                        .clip(CircleShape)
-                        .align(Alignment.CenterHorizontally),
-                    model =vm.user?.image,
-                    contentDescription = "",
-                    contentScale = ContentScale.Crop,
-                )
-            } else{
-                Image(
-                    modifier = Modifier
-                        .size(150.dp)
-                        .clip(CircleShape)
-                        .align(Alignment.CenterHorizontally),
-                    painter = painterResource(id = R.drawable.user_image),
-                    contentDescription = ""
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 2.dp, bottom = 2.dp)
                 )
             }
 
@@ -159,9 +187,7 @@ fun ProfileContent(paddingValues: PaddingValues, navController: NavHostControlle
                 ) {
                     //nombre
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 15.dp),
+                        modifier = Modifier.editableRow(openEdit),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -204,9 +230,7 @@ fun ProfileContent(paddingValues: PaddingValues, navController: NavHostControlle
                     }
                     //telefono
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 15.dp),
+                        modifier = Modifier.editableRow(openEdit),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -231,9 +255,7 @@ fun ProfileContent(paddingValues: PaddingValues, navController: NavHostControlle
                     DefaultButton(
                         modifier = Modifier.fillMaxWidth(),
                         text = "Actualizar informacion",
-                        onClick = {
-                            navController.navigate(route = "${Graph.PROFILE}/${vm.user?.toJson()}")
-                        }
+                        onClick = openEdit
                     )
                     Spacer(modifier = Modifier.height(30.dp))
 
@@ -264,6 +286,37 @@ private fun ProfileActionButton(
             modifier = Modifier.size(24.dp),
             painter = icon,
             contentDescription = description,
+            tint = Color.White
+        )
+    }
+}
+
+//fila de dato editable: toda la fila es tocable (ripple con esquinas redondeadas).
+//El margen interno compensa el superior para que la separación entre filas siga siendo la misma.
+private fun Modifier.editableRow(onClick: () -> Unit): Modifier = this
+    .fillMaxWidth()
+    .padding(top = 11.dp)
+    .clip(RoundedCornerShape(12.dp))
+    .clickable(onClickLabel = "Editar perfil", role = Role.Button, onClick = onClick)
+    .padding(horizontal = 4.dp, vertical = 4.dp)
+
+/** Lápiz sobre la esquina de la foto: indica que la foto (y el perfil) se pueden editar. */
+@Composable
+private fun EditBadge(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(38.dp)
+            .shadow(4.dp, CircleShape)
+            .background(Blue_800, CircleShape)
+            .border(2.dp, Color.White, CircleShape)
+            .clip(CircleShape)
+            .clickable(onClickLabel = "Editar perfil", role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            modifier = Modifier.size(18.dp),
+            imageVector = Icons.Outlined.Edit,
+            contentDescription = null,
             tint = Color.White
         )
     }

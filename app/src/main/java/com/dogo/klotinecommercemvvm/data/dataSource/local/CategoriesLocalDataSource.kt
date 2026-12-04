@@ -10,5 +10,6 @@ interface CategoriesLocalDataSource {
     suspend fun getCategories(): Flow<List<CategoryEntity>>
     suspend fun update(id: String, name: String, description: String, image: String)
     suspend fun delete(id: String)
+    suspend fun sync(upserts: List<CategoryEntity>, deletedIds: List<String>)
 
 }

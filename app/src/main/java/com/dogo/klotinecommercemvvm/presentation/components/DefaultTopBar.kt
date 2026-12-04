@@ -7,13 +7,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ShoppingBagScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DefaultTopBar(
     title: String,
     upAvailable: Boolean = false,
-    navController: NavHostController? = null
+    navController: NavHostController? = null,
+    enableActions: Boolean = false,
+    //acción propia del botón de regresar (p. ej. cerrar un modo de pantalla); por defecto vuelve atrás
+    onBack: (() -> Unit)? = null
 ) {
 
     TopAppBar(
@@ -31,7 +35,7 @@ fun DefaultTopBar(
 
         navigationIcon = {
             if (upAvailable) {
-                IconButton(onClick = { navController?.popBackStack() }) {
+                IconButton(onClick = { onBack?.invoke() ?: navController?.popBackStack() }) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "volver",
@@ -39,6 +43,15 @@ fun DefaultTopBar(
                     )
                 }
             }
+        },
+
+        actions = {
+            if (enableActions) {
+                AnimatedCartButton(
+                    onClick = { navController?.navigate(route = ShoppingBagScreen.shoppingBag.route) }
+                )
+            }
+
         }
     )
 }

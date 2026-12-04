@@ -1,6 +1,6 @@
 package com.dogo.klotinecommercemvvm.data.repository
 
-import android.util.Log
+import com.dogo.klotinecommercemvvm.core.ImageUrl
 import com.dogo.klotinecommercemvvm.data.dataSource.local.CategoriesLocalDataSource
 import com.dogo.klotinecommercemvvm.data.dataSource.local.ProductsLocalDataSource
 import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.CategoryEntity
@@ -13,15 +13,7 @@ import com.dogo.klotinecommercemvvm.domain.util.asTrashResult
 import com.dogo.klotinecommercemvvm.domain.repository.CategoriesRepository
 import com.dogo.klotinecommercemvvm.domain.util.Resource
 import com.dogo.klotinecommercemvvm.domain.util.ResponseToRequest
-import com.dogo.klotinecommercemvvm.domain.util.isListEqual
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.ticker
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import java.io.File
 
 class CategoriesRespositoryImpl(
@@ -33,12 +25,13 @@ class CategoriesRespositoryImpl(
 
 
     override suspend fun create(category: Category, file: File): Resource<Category>{
-        ResponseToRequest.send(remoteDataSource.create(category, file)).run {
+        ResponseToRequest.send { remoteDataSource.create(category, file) }.run {
             return when(this){
                 is Resource.Success ->{
                     localDataSource.create(this.data.toCategoryEntity())
                     Resource.Success(this.data)
                 }
+                is Resource.Failure -> this //conserva el motivo real (red caída, 401, etc.)
                 else-> {
                     Resource.Failure("Error Desconocido")
                 }
@@ -47,67 +40,49 @@ class CategoriesRespositoryImpl(
     }
 
 
-    override fun getCategpries(): Flow<Resource<List<Category>>> = flow {
-        localDataSource.getCategories().collect { cached ->
-            emit(syncWithRemote(cached))
-        }
-    }.flowOn(Dispatchers.IO)
+    //Room primero (respuesta inmediata) y una sola consulta al servidor que actualiza Room
+    override fun getCategpries(): Flow<Resource<List<Category>>> = cacheFirstFlow(
+        observeLocal = { localDataSource.getCategories() },
+        refreshFromRemote = ::refreshFromRemote,
+        toDomain = CategoryEntity::toCategory
+    )
 
-    //el servidor manda; la caché solo responde si no hay conexion
-    private suspend fun syncWithRemote(cached: List<CategoryEntity>): Resource<List<Category>> {
-        val result = try {
-            ResponseToRequest.send(remoteDataSource.getCategories())
-        } catch (e: Exception) {
-            Resource.Failure(e.message ?: "No se pudo conectar con el servidor")
-        }
+    //el servidor manda: lo que ya no existe en el backend se quita de Room y lo distinto se actualiza
+    private suspend fun refreshFromRemote(cached: List<CategoryEntity>): Resource.Failure? {
+        val result = remoteCall { ResponseToRequest.send { remoteDataSource.getCategories() } }
         return when (result) {
             is Resource.Success -> {
                 val remote = result.data.map { it.toCategoryEntity() }
                 val remoteIds = remote.map { it.id }.toSet()
-                cached.filter { it.id !in remoteIds }.forEach { localDataSource.delete(it.id) }
-                if (cached.filter { it.id in remoteIds }.toSet() != remote.toSet()) {
-                    localDataSource.insertAll(remote)
+                val cachedById = cached.associateBy { it.id }
+                val deletedIds = cachedById.keys.filter { it !in remoteIds }
+                val upserts = remote.filter { cachedById[it.id] != it }
+                if (deletedIds.isNotEmpty() || upserts.isNotEmpty()) {
+                    localDataSource.sync(upserts, deletedIds)
                 }
-                result
+                null
             }
-            is Resource.Failure -> cachedOrFailure(cached, result.message)
-            else -> cachedOrFailure(cached, null)
+            is Resource.Failure -> result
+            else -> Resource.Failure("No se pudo conectar con el servidor")
         }
     }
-
-    private fun cachedOrFailure(cached: List<CategoryEntity>, message: String?): Resource<List<Category>> =
-        if (cached.isEmpty()) {
-            Resource.Failure(message ?: "No se pudo conectar con el servidor")
-        } else {
-            Resource.Success(cached.map { it.toCategory() })
-        }
-
-
-
-
-
-//            trySend(ResponseToRequest.send(remoteDataSource.getCategories()))
-//        awaitClose {
-//            cancel()
-//        }
-
-
 
     override suspend fun update(
         id: String,
         category: Category
     ): Resource<Category> {
-        ResponseToRequest.send(remoteDataSource.update(id, category)).run {
+        ResponseToRequest.send { remoteDataSource.update(id, category) }.run {
             return when(this){
                 is Resource.Success ->{
                     localDataSource.update(
                         id = this.data.id ?: "",
                         name = this.data.name,
                         description = this.data.description,
-                        image = this.data.image ?: ""
+                        image = ImageUrl.normalize(this.data.image) ?: ""
                     )
                     Resource.Success(this.data)
                 }
+                is Resource.Failure -> this //conserva el motivo real (red caída, 401, etc.)
                 else-> {
                     Resource.Failure("Error Desconocido")
                 }
@@ -120,17 +95,18 @@ class CategoriesRespositoryImpl(
         category: Category,
         file: File
     ): Resource<Category> {
-        ResponseToRequest.send(remoteDataSource.updatewithImage(id, category,file)).run {
+        ResponseToRequest.send { remoteDataSource.updatewithImage(id, category,file) }.run {
             return when(this){
                 is Resource.Success ->{
                     localDataSource.update(
                         id = this.data.id ?: "",
                         name = this.data.name,
                         description = this.data.description,
-                        image = this.data.image ?: ""
+                        image = ImageUrl.normalize(this.data.image) ?: ""
                     )
                     Resource.Success(this.data)
                 }
+                is Resource.Failure -> this //conserva el motivo real (red caída, 401, etc.)
                 else-> {
                     Resource.Failure("Error Desconocido")
                 }
@@ -140,7 +116,7 @@ class CategoriesRespositoryImpl(
     }
 
     override suspend fun delete(id: String): Resource<Unit> {
-        val result = ResponseToRequest.send(remoteDataSource.delete(id)).asTrashResult()
+        val result = ResponseToRequest.send { remoteDataSource.delete(id) }.asTrashResult()
         return when(result){
             is Resource.Success ->{
                 //solo después de la confirmación del backend se ocultan categoría y productos en local
@@ -157,14 +133,14 @@ class CategoriesRespositoryImpl(
 
     override suspend fun getTrash(): Resource<List<TrashedCategory>> =
         try {
-            ResponseToRequest.send(remoteDataSource.getTrash()).asTrashResult()
+            ResponseToRequest.send { remoteDataSource.getTrash() }.asTrashResult()
         } catch (e: Exception) {
             Resource.Failure(e.message ?: "Error al consultar la papelera")
         }
 
     override suspend fun restore(id: String): Resource<Category> {
         val result = try {
-            ResponseToRequest.send(remoteDataSource.restore(id)).asTrashResult()
+            ResponseToRequest.send { remoteDataSource.restore(id) }.asTrashResult()
         } catch (e: Exception) {
             Resource.Failure(e.message ?: "Error al restaurar la categoría")
         }
@@ -174,29 +150,5 @@ class CategoriesRespositoryImpl(
             localDataSource.create(result.data.toCategoryEntity())
         }
         return result
-    }
-
-
-    fun emitDataSource(categoriesLocal: List<CategoryEntity>) = flow {
-        try {
-            ResponseToRequest.send(remoteDataSource.getCategories()).run {
-                when (this) {
-                    is Resource.Success -> {
-                        Log.d("CategoriesRespositoryImpl", "data remote: $this")
-                        val categoriesRemote = this.data
-                        val categoriesLocalMap = categoriesLocal.map {
-                            categoryEntity -> categoryEntity.toCategory()
-                        }
-
-                        localDataSource.insertAll(this.data.map { category -> category.toCategoryEntity() })
-                        emit(Resource.Success(this.data))
-                    }
-
-                    else -> {}
-                }
-            }
-        }catch (e: Exception){
-
-        }
     }
 }

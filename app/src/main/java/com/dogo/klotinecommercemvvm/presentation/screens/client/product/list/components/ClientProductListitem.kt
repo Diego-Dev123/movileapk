@@ -1,19 +1,29 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.product.list.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.domain.model.Product
 import com.dogo.klotinecommercemvvm.presentation.components.ItemCard
-import com.dogo.klotinecommercemvvm.presentation.screens.client.product.list.ClientProductListViewModel
+import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientProductScreen
 
 @Composable
-fun ClientProductListItem(navController: NavHostController, product: Product, vm: ClientProductListViewModel = hiltViewModel()){
-    ItemCard(
-        image = product.image1,
-        title = product.name,
-        description = product.description,
-        price = product.price.toString(),
-        imageOnSide = true
-    )
+fun ClientProductListItem(navController: NavHostController, product: Product){
+    Box(
+        modifier = Modifier.clickable {
+            navController.navigate(
+                ClientProductScreen.ProductDetail.passProduct(product.toJson())
+            )
+        }
+    ) {
+        ItemCard(
+            image = product.image1,
+            title = product.name,
+            description = product.description,
+            price = product.price,
+            imageOnSide = true
+        )
+    }
 }

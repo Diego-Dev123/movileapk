@@ -4,9 +4,13 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.CategoryEntity
 import kotlinx.coroutines.flow.Flow
 
+
+//SQLite limita las variables por consulta; los borrados por lista se parten en bloques
+private const val SQL_CHUNK = 500
 
 @Dao
 interface CategoriesDao {
@@ -28,5 +32,15 @@ interface CategoriesDao {
 
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("DELETE FROM categories WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<String>)
+
+    //aplica los cambios del servidor en una sola transacción: Room emite una vez, no una por fila
+    @Transaction
+    suspend fun sync(upserts: List<CategoryEntity>, deletedIds: List<String>) {
+        deletedIds.chunked(SQL_CHUNK).forEach { deleteByIds(it) }
+        if (upserts.isNotEmpty()) insertAll(upserts)
+    }
 
 }

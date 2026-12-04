@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.dogo.klotinecommercemvvm.core.Config.AUTH_KEY
+import com.dogo.klotinecommercemvvm.domain.model.Address
 import com.dogo.klotinecommercemvvm.domain.model.AuthResponse
 import com.dogo.klotinecommercemvvm.domain.model.User
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,18 @@ class AuthDataStore(private val dataStore: DataStore<Preferences>) {  //  recibe
             pref[dataStoreKey] = authResponse.toJson()
         }
     }
+    // dirección de entrega de la sesión; se lee y escribe dentro del mismo edit para no pisar otros cambios
+    suspend fun updateAddress(address: Address?) {
+        val dataStoreKey = stringPreferencesKey(AUTH_KEY)
+        dataStore.edit { pref ->
+            val json = pref[dataStoreKey] ?: return@edit
+            val authResponse = AuthResponse.fromJson(json)
+            val user = authResponse.user ?: return@edit
+            user.address = address
+            pref[dataStoreKey] = authResponse.toJson()
+        }
+    }
+
     suspend fun delete() {
         val dataStoreKey = stringPreferencesKey(AUTH_KEY)
         dataStore.edit { pref ->

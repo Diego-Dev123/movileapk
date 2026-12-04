@@ -34,7 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.domain.model.Rol
 import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
@@ -42,6 +42,8 @@ import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
 import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
 import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import kotlinx.coroutines.delay
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_600
+import com.dogo.klotinecommercemvvm.ui.theme.Teal_600
 
 @Composable
 fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
@@ -64,9 +66,9 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
         else -> null
     }
     val iconColors = if (rol.route == Graph.ADMIN) {
-        listOf(Blue_500, Color(0xFF2F8FD0))
+        listOf(Blue_500, Blue_600)
     } else {
-        listOf(Teal_500, Color(0xFF35B47A))
+        listOf(Teal_500, Teal_600)
     }
 
     Card(
@@ -107,7 +109,7 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
                     )
                 }
             } else {
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(72.dp)
                         .clip(CircleShape)

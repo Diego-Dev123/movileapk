@@ -27,6 +27,7 @@ import com.dogo.klotinecommercemvvm.presentation.components.DefaultTopBar
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.admin.AdminCategoryScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.list.components.DeleteProducts
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.list.components.GetProducts
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
 
 
 @Composable
@@ -51,6 +52,8 @@ fun AdminProductListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 modifier = Modifier.padding(bottom = 30.dp),
+                containerColor = Blue_800,
+                contentColor = Color.White,
                 onClick = {
                     navController.navigate(route = AdminCategoryScreen.ProductCreate.passCategory(categoryParse))
                 }

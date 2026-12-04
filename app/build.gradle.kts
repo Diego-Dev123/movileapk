@@ -1,3 +1,7 @@
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
 plugins {
     alias(libs.plugins.android.application)
     // kotlin.android NO va aquí
@@ -48,6 +52,57 @@ android {
     }
 
 }
+// La app usa http://127.0.0.1:3000/ (Config.BASE_URL). Esta tarea crea el túnel "adb reverse" en cada
+// emulador o celular conectado, para que ese puerto llegue a la API que corre en la PC.
+abstract class AdbReverseTask : DefaultTask() {
+    @get:Internal
+    abstract val adb: RegularFileProperty
+
+    @get:Inject
+    abstract val execOps: ExecOperations
+
+    @TaskAction
+    fun createTunnels() {
+        val adbPath = adb.get().asFile.absolutePath
+        val output = ByteArrayOutputStream()
+        execOps.exec {
+            commandLine(adbPath, "devices")
+            standardOutput = output
+            isIgnoreExitValue = true
+        }
+
+        val devices = output.toString().lines()
+            .map { it.trim().split(Regex("\\s+")) }
+            .filter { it.size == 2 && it[1] == "device" }
+            .map { it[0] }
+
+        if (devices.isEmpty()) {
+            logger.warn("adbReverse: no hay dispositivos conectados; vuelve a dar Run cuando el emulador o celular esté listo.")
+        }
+
+        devices.forEach { serial ->
+            val result = execOps.exec {
+                commandLine(adbPath, "-s", serial, "reverse", "tcp:3000", "tcp:3000")
+                isIgnoreExitValue = true
+            }
+            if (result.exitValue == 0) {
+                logger.lifecycle("adbReverse: túnel del puerto 3000 listo en $serial")
+            } else {
+                logger.warn("adbReverse: no se pudo crear el túnel en $serial")
+            }
+        }
+    }
+}
+
+val adbReverse = tasks.register<AdbReverseTask>("adbReverse") {
+    adb.set(androidComponents.sdkComponents.adb)
+}
+
+// Android Studio ejecuta assembleDebug al dar Run; installDebug se usa desde la terminal.
+tasks.matching { it.name == "assembleDebug" || it.name == "installDebug" }.configureEach {
+    finalizedBy(adbReverse)
+}
+
 configurations.all {
     resolutionStrategy {
         force("org.jetbrains.kotlin:kotlin-stdlib:2.1.21")
@@ -104,6 +159,14 @@ dependencies {
     //file transformatiioon
     implementation("commons-io:commons-io:2.11.0")
 
+
+    // Mapa: MapLibre Native con el estilo osm-bright de Geoapify, servido a través del backend (/geo/maps),
+    // así la clave de Geoapify nunca viaja en la APK. 12.3.1 es la última versión compilada con Kotlin 2.0:
+    // la serie 13 exige kotlin-stdlib 2.2 y choca con el force de 2.1.21.
+    implementation("org.maplibre.gl:android-sdk:12.3.1")
+    // Ubicación actual del dispositivo (Fused Location Provider) con corrutinas
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.1")
 
     // Así debe quedar romm:
     implementation("androidx.room:room-runtime:2.8.4")

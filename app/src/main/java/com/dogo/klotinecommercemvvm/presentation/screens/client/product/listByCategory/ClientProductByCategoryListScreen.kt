@@ -31,7 +31,8 @@ fun ClientProductByCategoryListScreen(navController: NavHostController, category
             DefaultTopBar(
                 title = "Productos",
                 upAvailable = true,
-                navController = navController
+                navController = navController,
+                enableActions = true
             )
         }
     ) {paddingValues ->

@@ -101,10 +101,10 @@ class ProfileUpdateViewModel @Inject constructor(
     }
     //tomar foto
     fun takePhoto() = viewModelScope.launch {
-        val result = resultingActivityHandler.takePicturePreview()
-        if(result!=null){
-            state = state.copy(image = ComposeFileProvider.getPathFromBitmap(context, result))
-            file = File(state.image)
+        val photo = resultingActivityHandler.takePhoto(context)
+        if(photo!=null){
+            state = state.copy(image = photo.path)
+            file = photo
         }
 
     }

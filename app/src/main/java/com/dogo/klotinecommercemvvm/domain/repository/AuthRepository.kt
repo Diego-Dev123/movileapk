@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.domain.repository
 
+import com.dogo.klotinecommercemvvm.domain.model.Address
 import com.dogo.klotinecommercemvvm.domain.model.AuthResponse
 import com.dogo.klotinecommercemvvm.domain.model.User
 import com.dogo.klotinecommercemvvm.domain.util.Resource
@@ -13,6 +14,7 @@ interface AuthRepository {
 
     suspend fun saveSession(authResponse: AuthResponse)
     suspend fun updateSession(user: User)
+    suspend fun updateAddressSession(address: Address?)
     suspend fun logout()
     fun getSessionData(): Flow<AuthResponse>
 

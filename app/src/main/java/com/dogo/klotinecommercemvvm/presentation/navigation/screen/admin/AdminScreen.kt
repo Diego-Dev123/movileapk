@@ -1,10 +1,10 @@
 package com.dogo.klotinecommercemvvm.presentation.navigation.screen.admin
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class AdminScreen(
@@ -27,7 +27,7 @@ sealed class AdminScreen(
     object trash: AdminScreen(
         route = "admin/trash",
         title = "Papelera",
-        icon = Icons.Default.Delete
+        icon = Icons.Outlined.Delete
     )
 
     object profile: AdminScreen(

@@ -7,11 +7,19 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
+    <!--
+        Sin android.permission.CAMERA a propósito: las fotos se toman con la app de cámara del sistema
+        (ACTION_IMAGE_CAPTURE), que no necesita ese permiso. Si la app lo declara y no lo tiene concedido,
+        Android lanza SecurityException al abrir la cámara y esta nunca aparece.
+    -->
 
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+
+    <!-- Botón "Mi ubicación" del mapa de direcciones: se piden en tiempo de ejecución solo al tocarlo -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
 
     <application

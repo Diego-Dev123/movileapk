@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.domain.model.Category
+import com.dogo.klotinecommercemvvm.presentation.components.bottomBarContentPadding
 
 
 @Composable
@@ -18,13 +19,15 @@ fun ClientCategoryListContent(
     navControlller: NavHostController,
     categories: List<Category>)
 {
+    //el padding fijo de 55 dp era menor que la barra inferior y dejaba la última categoría tapada
     LazyColumn(
-        modifier = Modifier
-            .padding(paddingValues= paddingValues)
-            .padding(bottom = 55.dp)
+        modifier = Modifier.padding(paddingValues= paddingValues),
+        contentPadding = bottomBarContentPadding()
     ) {
+        //clave estable por id: Compose reutiliza los items existentes en vez de recomponer toda la lista
         items(
-            items = categories
+            items = categories,
+            key = { it.id.orEmpty() }
         ){
             ClientCategoryListItem(
                 navController = navControlller,

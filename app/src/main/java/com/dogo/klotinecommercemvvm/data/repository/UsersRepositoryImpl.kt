@@ -14,15 +14,11 @@ class UsersRepositoryImpl(
     ): UsersRepository {
 
 
-    override suspend fun update(id: String,user: User): Resource<User> = ResponseToRequest.send(
-        usersRemoteDataSource.update(id, user)
+    override suspend fun findById(id: String): Resource<User> = ResponseToRequest.send { usersRemoteDataSource.findById(id) }
 
-    )
+    override suspend fun update(id: String,user: User): Resource<User> = ResponseToRequest.send { usersRemoteDataSource.update(id, user) }
 
-    override suspend fun updatewithImage(id: String,user: User, file: File): Resource<User> = ResponseToRequest.send(
-        usersRemoteDataSource.updatewithImage(id, user, file)
-
-    )
+    override suspend fun updatewithImage(id: String,user: User, file: File): Resource<User> = ResponseToRequest.send { usersRemoteDataSource.updatewithImage(id, user, file) }
 
 
 }

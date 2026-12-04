@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.dogo.klotinecommercemvvm.R
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_700
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
 
 @Composable
 fun DefaultTextField(
@@ -42,7 +42,9 @@ fun DefaultTextField(
     imeAction: ImeAction = ImeAction.Default,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
     showPasswordToggle: Boolean = false,
-    onDone: (() -> Unit)? = null
+    onDone: (() -> Unit)? = null,
+    //ícono al final del campo (p. ej. borrar o un indicador de carga); no se usa en los campos de contraseña
+    trailingIcon: (@Composable () -> Unit)? = null
     ){
 
     val focusManager = LocalFocusManager.current
@@ -61,7 +63,7 @@ fun DefaultTextField(
             Icon(
                 imageVector = icon,
                 contentDescription="",
-                tint = Blue_700
+                tint = Blue_800
             )
         },
         trailingIcon = if (hideText && showPasswordToggle) {
@@ -74,7 +76,7 @@ fun DefaultTextField(
                     )
                 }
             }
-        } else null,
+        } else trailingIcon,
         isError = errorText != null,
         supportingText = errorText?.let { { Text(text = it) } },
         singleLine = singleLine,
@@ -95,7 +97,7 @@ fun DefaultTextField(
 
         colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.Black,
         unfocusedTextColor = Color.Black,
-        cursorColor = Blue_700
+        cursorColor = Blue_800
     )
     )
 

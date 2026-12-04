@@ -1,15 +1,17 @@
 package com.dogo.klotinecommercemvvm.data.mapper
 
+import com.dogo.klotinecommercemvvm.core.ImageUrl
 import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.ProductEntity
 import com.dogo.klotinecommercemvvm.domain.model.Product
 
+//las URLs de imagen se normalizan al leer (repara filas viejas de Room) y al guardar
 fun ProductEntity.toProduct(): Product {
     return Product(
         id = id,
         name = name,
         description = description,
-        image1 = image1,
-        image2 = image2,
+        image1 = ImageUrl.normalize(image1),
+        image2 = ImageUrl.normalize(image2),
         price = price,
         idCategory = idCategory,
         imageToUpdate = null
@@ -21,8 +23,8 @@ fun Product.toProductEntity(): ProductEntity {
         id = id ?: "",
         name = name,
         description = description,
-        image1 = image1 ?: "",
-        image2 = image2 ?: "",
+        image1 = ImageUrl.normalize(image1) ?: "",
+        image2 = ImageUrl.normalize(image2) ?: "",
         price = price,
         idCategory = idCategory
     )

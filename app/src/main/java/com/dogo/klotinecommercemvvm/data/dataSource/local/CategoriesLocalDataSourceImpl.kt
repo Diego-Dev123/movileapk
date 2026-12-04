@@ -18,4 +18,7 @@ class CategoriesLocalDataSourceImpl(private val categoriesDao: CategoriesDao): C
     )  = categoriesDao.update(id, name, description, image)
 
     override suspend fun delete(id: String) = categoriesDao.delete(id)
+
+    override suspend fun sync(upserts: List<CategoryEntity>, deletedIds: List<String>) =
+        categoriesDao.sync(upserts, deletedIds)
 }

@@ -14,6 +14,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
+import com.dogo.klotinecommercemvvm.ui.theme.BlueTint
+import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,10 +43,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,42 +53,53 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.dogo.klotinecommercemvvm.presentation.screens.client.detail.ClientProductDetailViewModel
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
+import com.dogo.klotinecommercemvvm.presentation.util.formatPrice
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
 import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import com.optic.ecommerceappmvvm.presentation.components.DotsIndicator
 import com.optic.ecommerceappmvvm.presentation.components.SliderView
 import kotlinx.coroutines.delay
 
-@Composable
-fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDetailViewModel = hiltViewModel()) {
+//alto de la zona de fotos (proporcional a la pantalla, con límites) y cuánto la tapa la tarjeta blanca de abajo
+private val HeroMinHeight = 300.dp
+private val HeroMaxHeight = 420.dp
+private const val HeroScreenFraction = 0.46f
+private val SheetOverlap = 32.dp
 
-    val state = rememberPagerState(pageCount = { vm.productImages.size })
-    var quantity by remember { mutableIntStateOf(0) }
+@Composable
+fun ClientProductDetailContent(
+    paddingValues: PaddingValues,
+    onBack: () -> Unit,
+    vm: ClientProductDetailViewModel = hiltViewModel()
+) {
+
+    val images = vm.productImages
+    val state = rememberPagerState(pageCount = { images.size })
     val unitPrice = vm.product.price
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .padding(paddingValues)
             .fillMaxSize()
-            .background(Color(0xFFF2F2F5))
+            .background(Color(0xFFF7FBFE))
     ) {
-        Column {
-            SliderView(state = state, images = vm.productImages)
-            Spacer(modifier = Modifier.height(8.dp))
-            DotsIndicator(totalDots = vm.productImages.size, selectedIndex = state.currentPage)
-        }
+        //en teléfonos pequeños el héroe se encoge para que la tarjeta de abajo conserve espacio útil
+        val heroHeight = (maxHeight * HeroScreenFraction).coerceIn(HeroMinHeight, HeroMaxHeight)
+
+        ProductHero(state = state, images = images, heroHeight = heroHeight, onBack = onBack)
 
         Card(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 300.dp)
-                .shadow(16.dp, RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)),
+                .padding(top = heroHeight - SheetOverlap)
+                .shadow(12.dp, RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)),
             shape = RoundedCornerShape(topEnd = 40.dp, topStart = 40.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .navigationBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 24.dp)
             ) {
                 Column(
@@ -92,10 +115,10 @@ fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDe
                     )
                     Text(
                         modifier = Modifier.padding(top = 4.dp),
-                        text = "$ $unitPrice",
+                        text = formatPrice(unitPrice),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
-                        color = Blue_500
+                        color = Blue_800
                     )
 
                     SectionDivider()
@@ -109,11 +132,11 @@ fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDe
 
                     SectionDivider()
                     SectionTitle("Tu pedido")
-                    OrderRow("Cantidad", "$quantity")
+                    OrderRow("Cantidad" ,"${vm.quantity}")
                     Spacer(modifier = Modifier.height(4.dp))
-                    OrderRow("Precio por unidad", "$ $unitPrice")
+                    OrderRow("Precio por unidad", formatPrice(unitPrice))
                     Spacer(modifier = Modifier.height(4.dp))
-                    OrderRow("Total", "$ ${unitPrice * quantity}", bold = true)
+                    OrderRow("Total", formatPrice(vm.price), bold = true)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -139,14 +162,14 @@ fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDe
                             Text(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .clickable { if (quantity > 0) quantity-- }
+                                    .clickable { vm.remove() }
                                     .padding(horizontal = 12.dp),
                                 text = "-",
                                 fontSize = 24.sp,
                                 color = Color.White
                             )
                             Text(
-                                text = "$quantity",
+                                text = vm.quantity.toString(),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -154,7 +177,7 @@ fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDe
                             Text(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .clickable { quantity++ }
+                                    .clickable { vm.add() }
                                     .padding(horizontal = 12.dp),
                                 text = "+",
                                 fontSize = 24.sp,
@@ -168,9 +191,9 @@ fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDe
                             .weight(1f)
                             .height(48.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Blue_500),
+                        colors = ButtonDefaults.buttonColors(containerColor = Blue_800),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
-                        onClick = {}
+                        onClick = { vm.saveItem() }
                     ) {
                         Text(text = "AGREGAR", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
@@ -179,12 +202,102 @@ fun ClientProductDetailContent(paddingValues: PaddingValues, vm: ClientProductDe
         }
     }
 
-    LaunchedEffect(key1 = state.settledPage) {
-        delay(8500)
+    //pasa sola a la siguiente foto; con una única foto no hay nada que mover
+    LaunchedEffect(state.settledPage, images.size) {
+        if (images.size <= 1) return@LaunchedEffect
+        delay(AutoScrollMillis)
+        state.animateScrollToPage((state.settledPage + 1) % images.size)
+    }
+}
 
-        var newPosition = state.settledPage + 1
-        if(newPosition > vm.productImages.size - 1) newPosition = 0
-        state.animateScrollToPage(newPosition)
+private const val AutoScrollMillis = 6000L
+
+/** Zona de fotos: fondo en degradado azul suave, carrusel, botón de volver, contador y puntos. */
+@Composable
+private fun ProductHero(state: PagerState, images: List<String>, heroHeight: Dp, onBack: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(heroHeight)
+            .background(Brush.verticalGradient(listOf(BlueTint, Color(0xFFF7FBFE))))
+            .drawBehind {
+                //mismos círculos translúcidos que la pantalla de roles, para mantener el lenguaje visual
+                drawCircle(Blue_500.copy(alpha = 0.10f), radius = size.width * 0.5f, center = Offset(size.width * 0.95f, size.height * 0.08f))
+                drawCircle(Teal_500.copy(alpha = 0.10f), radius = size.width * 0.38f, center = Offset(size.width * 0.02f, size.height * 0.62f))
+            }
+    ) {
+        SliderView(
+            state = state,
+            images = images,
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            //arriba: fila de botones; abajo: solape de la tarjeta + puntos
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 52.dp, bottom = SheetOverlap + 28.dp)
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroButton(onClick = onBack)
+            if (images.size > 1) PhotoCounter(state)
+        }
+
+        if (images.size > 1) {
+            PagerDots(
+                state = state,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = SheetOverlap + 12.dp)
+            )
+        }
+    }
+}
+
+//estos dos leen state.currentPage aquí dentro: al deslizar solo se recomponen ellos, no toda la pantalla
+@Composable
+private fun PagerDots(state: PagerState, modifier: Modifier = Modifier) {
+    DotsIndicator(totalDots = state.pageCount, selectedIndex = state.currentPage, modifier = modifier)
+}
+
+@Composable
+private fun PhotoCounter(state: PagerState) {
+    Box(
+        modifier = Modifier
+            .shadow(4.dp, CircleShape)
+            .background(Color.White.copy(alpha = 0.92f), CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Text(
+            text = "${state.currentPage + 1}/${state.pageCount}",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = grisOscuro
+        )
+    }
+}
+
+@Composable
+private fun HeroButton(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .shadow(4.dp, CircleShape)
+            .background(Color.White.copy(alpha = 0.92f), CircleShape)
+            .clip(CircleShape)
+            .clickable(onClickLabel = "Volver", role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = "Volver",
+            tint = grisOscuro
+        )
     }
 }
 

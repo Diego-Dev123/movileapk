@@ -1,57 +1,48 @@
 package com.dogo.klotinecommercemvvm.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Blue_500,
-    secondary = Blue_700,
-    tertiary = Teal_500
-)
-
+//La app tiene un único tema: el claro con la paleta azul de la marca. No sigue el modo oscuro del dispositivo
+//ni los colores dinámicos (Material You) del sistema, que cambiaban el diseño según el teléfono.
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    //paleta de la app: azules para acciones, verde (Teal) como acento secundario
+    primary = Blue_800,
+    onPrimary = AppWhite,
+    primaryContainer = BlueTint,
+    onPrimaryContainer = BlueDeep,
+    secondary = Blue_600,
+    onSecondary = AppWhite,
+    tertiary = Teal_500,
+    onTertiary = InkDark,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    //fondos y contenedores neutros: blanco y beige suave en lugar del tono rosado por defecto de Material 3
+    background = AppWhite,
+    surface = AppWhite,
+    onBackground = InkDark,
+    onSurface = InkDark,
+    onSurfaceVariant = WarmGray,
+    surfaceVariant = BeigeContainer,
+    surfaceTint = Color.Transparent, //sin tinte rosado en superficies elevadas
+    surfaceContainerLowest = AppWhite,
+    surfaceContainerLow = BeigeLow,
+    surfaceContainer = BeigeContainer,   //barra de navegación
+    surfaceContainerHigh = BeigeHigh,    //diálogos
+    surfaceContainerHighest = BeigeHighest,
+    secondaryContainer = BlueTint,       //indicador del ítem seleccionado en la barra de navegación
+    onSecondaryContainer = BlueDeep,
+    outline = WarmGrayOutline,
+    outlineVariant = BeigeOutline
 )
 
 @Composable
 fun KlotinEcommerceMVVMTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = LightColorScheme,
         typography = Typography,
         content = content
     )

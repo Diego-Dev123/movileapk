@@ -52,7 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.presentation.MainActivity
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultButton
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTextField
@@ -95,7 +95,7 @@ fun ProfileUpdateContent(paddingValues: PaddingValues, vm: ProfileUpdateViewMode
         Column(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.height(30.dp))
             if (!state.image.isNullOrBlank()){
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(150.dp)
                         .align(Alignment.CenterHorizontally)

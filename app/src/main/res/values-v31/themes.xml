@@ -4,6 +4,8 @@
     <style name="Theme.KlotinEcommerceMVVM" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">@color/Blue_500</item>
         <item name="android:windowBackground">@color/white</item>
+        <!-- evita que Android oscurezca la app automáticamente (Forzar modo oscuro) -->
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowSplashScreenBackground">@color/white</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
     </style>

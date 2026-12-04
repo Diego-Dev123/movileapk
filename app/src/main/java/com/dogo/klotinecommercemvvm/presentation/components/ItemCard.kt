@@ -1,5 +1,14 @@
 package com.dogo.klotinecommercemvvm.presentation.components
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -29,7 +38,8 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import com.dogo.klotinecommercemvvm.presentation.util.formatPrice
+import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
 
 
 @Composable
@@ -37,20 +47,32 @@ fun ItemCard(
     image: String?,
     title: String,
     description: String,
-    price: String? = null,
+    price: Double? = null,
     imageOnSide: Boolean = false,
     onClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    Card(
-        modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 6.dp)
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
+    //al tocar una tarjeta clicable (p. ej. una categoría) se "hunde" un instante y vuelve con un pequeño rebote
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && onClick != null) 0.97f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "cardPressScale"
+    )
+    val cardModifier = Modifier
+        .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 6.dp)
+        .fillMaxWidth()
+        //se lee dentro del bloque de la capa: animar la escala no recompone la tarjeta
+        .graphicsLayer {
+            scaleX = pressScale
+            scaleY = pressScale
+        }
+    val cardShape = RoundedCornerShape(16.dp)
+    val cardColors = CardDefaults.cardColors(containerColor = Color.White)
+    val cardElevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+
+    val cardContent: @Composable ColumnScope.() -> Unit = {
         if (imageOnSide) {
             Row(
                 modifier = Modifier
@@ -58,7 +80,7 @@ fun ItemCard(
                     .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .size(90.dp)
                         .clip(RoundedCornerShape(12.dp)),
@@ -92,8 +114,8 @@ fun ItemCard(
                     if (price != null) {
                         Text(
                             modifier = Modifier.padding(top = 4.dp),
-                            text = "$ $price",
-                            color = Color(0xFF4F46E5),
+                            text = formatPrice(price),
+                            color = Blue_800,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -107,7 +129,7 @@ fun ItemCard(
                     .fillMaxWidth()
                     .height(120.dp)
             ) {
-                AsyncImage(
+                AppAsyncImage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(120.dp)
@@ -141,7 +163,7 @@ fun ItemCard(
                             .padding(horizontal = 10.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = "$ $price",
+                            text = formatPrice(price),
                             fontSize = 12.sp,
                             color = Color(0xFF1A1A2E),
                             fontWeight = FontWeight.ExtraBold
@@ -178,27 +200,25 @@ fun ItemCard(
             }
         }
     }
-}
 
-
-@Composable
-fun CardActionButton(
-    iconRes: Int,
-    tint: Color,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(tint.copy(alpha = 0.12f))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            modifier = Modifier.size(20.dp),
-            painter = painterResource(id = iconRes),
-            contentDescription = ""
+    //Card(onClick) recorta el ripple a las esquinas redondeadas; con Modifier.clickable el ripple salía cuadrado
+    if (onClick != null) {
+        Card(
+            onClick = onClick,
+            modifier = cardModifier,
+            elevation = cardElevation,
+            shape = cardShape,
+            colors = cardColors,
+            interactionSource = interaction,
+            content = cardContent
+        )
+    } else {
+        Card(
+            modifier = cardModifier,
+            elevation = cardElevation,
+            shape = cardShape,
+            colors = cardColors,
+            content = cardContent
         )
     }
 }

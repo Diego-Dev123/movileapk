@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.data.repository
 
+import com.dogo.klotinecommercemvvm.core.ImageUrl
 import com.dogo.klotinecommercemvvm.data.dataSource.local.ProductsLocalDataSource
 import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.ProductEntity
 import retrofit2.Response
@@ -12,12 +13,7 @@ import com.dogo.klotinecommercemvvm.domain.util.asTrashResult
 import com.dogo.klotinecommercemvvm.domain.repository.ProductRepository
 import com.dogo.klotinecommercemvvm.domain.util.Resource
 import com.dogo.klotinecommercemvvm.domain.util.ResponseToRequest
-import com.dogo.klotinecommercemvvm.domain.util.isListEqual
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import okhttp3.Dispatcher
 import java.io.File
 
 class ProductsRepositoryImpl(
@@ -26,61 +22,55 @@ class ProductsRepositoryImpl(
     ): ProductRepository {
 
 
-    override fun findAll(): Flow<Resource<List<Product>>> = flow {
-        localDataSource.findAll().collect { cached ->
-            emit(syncWithRemote(cached) { remoteDataSource.findAll() })
-        }
-    }.flowOn(Dispatchers.IO)
+    //Room primero (respuesta inmediata) y una sola consulta al servidor que actualiza Room
+    override fun findAll(): Flow<Resource<List<Product>>> = cacheFirstFlow(
+        observeLocal = { localDataSource.findAll() },
+        refreshFromRemote = { cached -> refreshFromRemote(cached) { remoteDataSource.findAll() } },
+        toDomain = ProductEntity::toProduct
+    )
 
-    override fun findByCategory(idCategory: String): Flow<Resource<List<Product>>> = flow {
-        localDataSource.findByCategory(idCategory).collect { cached ->
-            emit(syncWithRemote(cached) { remoteDataSource.findByCategory(idCategory) })
-        }
-    }.flowOn(Dispatchers.IO)
+    override fun findByCategory(idCategory: String, emitCachedFirst: Boolean): Flow<Resource<List<Product>>> = cacheFirstFlow(
+        observeLocal = { localDataSource.findByCategory(idCategory) },
+        refreshFromRemote = { cached -> refreshFromRemote(cached) { remoteDataSource.findByCategory(idCategory) } },
+        toDomain = ProductEntity::toProduct,
+        emitCachedFirst = emitCachedFirst
+    )
 
-    //el servidor manda; la caché solo responde si no hay conexion
-    private suspend fun syncWithRemote(
+    //el servidor manda: lo que ya no existe en el backend se quita de Room y lo distinto se actualiza
+    private suspend fun refreshFromRemote(
         cached: List<ProductEntity>,
         fetch: suspend () -> Response<List<Product>>
-    ): Resource<List<Product>> {
-        val result = try {
-            ResponseToRequest.send(fetch())
-        } catch (e: Exception) {
-            Resource.Failure(e.message ?: "No se pudo conectar con el servidor")
-        }
+    ): Resource.Failure? {
+        val result = remoteCall { ResponseToRequest.send(fetch()) }
         return when (result) {
             is Resource.Success -> {
                 val remote = result.data.map { it.toProductEntity() }
                 val remoteIds = remote.map { it.id }.toSet()
-                cached.filter { it.id !in remoteIds }.forEach { localDataSource.delete(it.id) }
-                if (cached.filter { it.id in remoteIds }.toSet() != remote.toSet()) {
-                    localDataSource.insertAll(remote)
+                val cachedById = cached.associateBy { it.id }
+                val deletedIds = cachedById.keys.filter { it !in remoteIds }
+                val upserts = remote.filter { cachedById[it.id] != it }
+                if (deletedIds.isNotEmpty() || upserts.isNotEmpty()) {
+                    localDataSource.sync(upserts, deletedIds)
                 }
-                result
+                null
             }
-            is Resource.Failure -> cachedOrFailure(cached, result.message)
-            else -> cachedOrFailure(cached, null)
+            is Resource.Failure -> result
+            else -> Resource.Failure("No se pudo conectar con el servidor")
         }
     }
-
-    private fun cachedOrFailure(cached: List<ProductEntity>, message: String?): Resource<List<Product>> =
-        if (cached.isEmpty()) {
-            Resource.Failure(message ?: "No se pudo conectar con el servidor")
-        } else {
-            Resource.Success(cached.map { it.toProduct() })
-        }
 
 
     override suspend fun create(
         product: Product,
         files: List<File>
     ): Resource<Product> {
-        ResponseToRequest.send(remoteDataSource.create(product, files)).run {
+        ResponseToRequest.send { remoteDataSource.create(product, files) }.run {
             return when(this){
                 is  Resource.Success -> {
                     localDataSource.insert(this.data.toProductEntity())
                     Resource.Success(this.data)
                 }
+                is Resource.Failure -> this //conserva el motivo real (red caída, 401, etc.)
                 else -> (Resource.Failure("error desconocido al crear la categoria"))
             }
         }
@@ -90,19 +80,20 @@ class ProductsRepositoryImpl(
         id: String,
         product: Product,
     ): Resource<Product> {
-        ResponseToRequest.send(remoteDataSource.update(id, product)).run {
+        ResponseToRequest.send { remoteDataSource.update(id, product) }.run {
             return when(this){
                 is  Resource.Success -> {
                     localDataSource.update(
                         id = this.data.id ?: "",
                         name = this.data.name,
                         description = this.data.description,
-                        image1 = this.data.image1 ?: "",
-                        image2 = this.data.image2 ?: "",
+                        image1 = ImageUrl.normalize(this.data.image1) ?: "",
+                        image2 = ImageUrl.normalize(this.data.image2) ?: "",
                         price = this.data.price
                     )
                     Resource.Success(this.data)
                 }
+                is Resource.Failure -> this //conserva el motivo real (red caída, 401, etc.)
                 else -> (Resource.Failure("error desconocido al editar"))
             }
         }
@@ -113,19 +104,20 @@ class ProductsRepositoryImpl(
         product: Product,
         files: List<File>?
     ): Resource<Product> {
-        ResponseToRequest.send(remoteDataSource.updateWithImage(id, product, files)).run {
+        ResponseToRequest.send { remoteDataSource.updateWithImage(id, product, files) }.run {
             return when(this){
                 is  Resource.Success -> {
                     localDataSource.update(
                         id = this.data.id ?: "",
                         name = this.data.name,
                         description = this.data.description,
-                        image1 = this.data.image1 ?: "",
-                        image2 = this.data.image2 ?: "",
+                        image1 = ImageUrl.normalize(this.data.image1) ?: "",
+                        image2 = ImageUrl.normalize(this.data.image2) ?: "",
                         price = this.data.price
                     )
                     Resource.Success(this.data)
                 }
+                is Resource.Failure -> this //conserva el motivo real (red caída, 401, etc.)
                 else -> (Resource.Failure("error desconocido al editar"))
             }
         }
@@ -133,7 +125,7 @@ class ProductsRepositoryImpl(
 
     override suspend fun delete(id: String): Resource<Unit> {
         val result: Resource<Unit> =
-            ResponseToRequest.send(remoteDataSource.delete(id))
+            ResponseToRequest.send { remoteDataSource.delete(id) }
 
         return when (result) {
             is Resource.Success<*> -> {
@@ -149,14 +141,14 @@ class ProductsRepositoryImpl(
 
     override suspend fun getTrash(): Resource<List<TrashedProduct>> =
         try {
-            ResponseToRequest.send(remoteDataSource.getTrash()).asTrashResult()
+            ResponseToRequest.send { remoteDataSource.getTrash() }.asTrashResult()
         } catch (e: Exception) {
             Resource.Failure(e.message ?: "Error al consultar la papelera")
         }
 
     override suspend fun restore(id: String): Resource<Product> {
         val result = try {
-            ResponseToRequest.send(remoteDataSource.restore(id)).asTrashResult(
+            ResponseToRequest.send { remoteDataSource.restore(id) }.asTrashResult(
                 conflictMessage = "No se puede restaurar el producto porque su categoría está eliminada. Restaura primero la categoría."
             )
         } catch (e: Exception) {

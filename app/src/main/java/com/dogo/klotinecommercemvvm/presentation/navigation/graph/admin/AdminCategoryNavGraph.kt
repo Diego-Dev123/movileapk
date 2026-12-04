@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.admin.AdminCategoryScreen
+import com.dogo.klotinecommercemvvm.presentation.navigation.transition.WarmTransitions
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.create.AdminCategoryCreateScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.update.AdminCategoryUpdateScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.AdminProductCreateScreen
@@ -40,7 +41,9 @@ fun NavGraphBuilder.AdminCategoryNavGraph(navController: NavHostController){
             route = AdminCategoryScreen.ProductList.route,
             arguments = listOf(navArgument("category") {
                 type = NavType.StringType
-            })
+            }),
+            enterTransition = { WarmTransitions.enter },
+            popExitTransition = { WarmTransitions.popExit }
         ){
             it.arguments?.getString("category")?.let {
                 AdminProductListScreen(navController,it)

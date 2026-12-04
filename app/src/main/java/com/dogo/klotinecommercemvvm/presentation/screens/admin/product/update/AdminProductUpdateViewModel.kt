@@ -126,15 +126,15 @@ class AdminProductUpdateViewModel @Inject constructor(
     }
     //tomar foto
     fun takePhoto(imageNumber: Int) = viewModelScope.launch {
-        val result = resultingActivityHandler.takePicturePreview()
-        if(result!=null){
+        val photo = resultingActivityHandler.takePhoto(context)
+        if(photo!=null){
             if(imageNumber == 1){
-                state = state.copy(image1 = ComposeFileProvider.getPathFromBitmap(context, result))
-                file1 = File(state.image1)
+                state = state.copy(image1 = photo.path)
+                file1 = photo
 //                files.add(file1!!)
             } else if(imageNumber == 2){
-                state = state.copy(image2 = ComposeFileProvider.getPathFromBitmap(context, result))
-                file2 = File(state.image2)
+                state = state.copy(image2 = photo.path)
+                file2 = photo
 //                files.add(file2!!)
             }
 

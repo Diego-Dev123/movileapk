@@ -26,4 +26,7 @@ class ProductsLocalDataSourceImpl(private val productsDao: ProductsDao): Product
 
     override suspend fun deleteByCategory(idCategory: String) = productsDao.deleteByCategory(idCategory)
 
+    override suspend fun sync(upserts: List<ProductEntity>, deletedIds: List<String>) =
+        productsDao.sync(upserts, deletedIds)
+
 }

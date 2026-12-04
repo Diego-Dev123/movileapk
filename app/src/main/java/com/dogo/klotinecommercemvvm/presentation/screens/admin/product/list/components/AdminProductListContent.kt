@@ -28,7 +28,8 @@ fun AdminProductListContent(
         //espacio para que el botón + no tape el último producto
         contentPadding = PaddingValues(bottom = 100.dp)
     ) {
-        items(items = products){product ->
+        //clave estable por id: Compose reutiliza los items existentes en vez de recomponer toda la lista
+        items(items = products, key = { it.id.orEmpty() }){product ->
             AdminProductListItem(navController, product, onDelete)
 
         }

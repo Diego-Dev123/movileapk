@@ -9,7 +9,8 @@ import java.io.File
 interface ProductRepository {
 
     fun findAll(): Flow<Resource<List<Product>>>
-    fun findByCategory(idCategory: String): Flow<Resource<List<Product>>>
+    //emitCachedFirst = false espera a que el servidor confirme antes de emitir (p. ej. para contar productos reales)
+    fun findByCategory(idCategory: String, emitCachedFirst: Boolean = true): Flow<Resource<List<Product>>>
     suspend fun create(product: Product, files: List<File>): Resource<Product>
 
     suspend fun updateWithImage(id: String, product: Product, files: List<File>?): Resource<Product>
