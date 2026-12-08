@@ -23,7 +23,7 @@ object DataBaseModule {
     @Singleton
     fun provideDataBase(app: Application): EcommerceDB =
         Room.databaseBuilder(app, EcommerceDB::class.java, "ecommerce_db")
-            .addMigrations(EcommerceDB.MIGRATION_3_4, EcommerceDB.MIGRATION_4_5, EcommerceDB.MIGRATION_5_6, EcommerceDB.MIGRATION_6_7, EcommerceDB.MIGRATION_7_8)
+            .addMigrations(EcommerceDB.MIGRATION_3_4, EcommerceDB.MIGRATION_4_5, EcommerceDB.MIGRATION_5_6, EcommerceDB.MIGRATION_6_7, EcommerceDB.MIGRATION_7_8, EcommerceDB.MIGRATION_8_9)
             .fallbackToDestructiveMigration()
             .build()
 

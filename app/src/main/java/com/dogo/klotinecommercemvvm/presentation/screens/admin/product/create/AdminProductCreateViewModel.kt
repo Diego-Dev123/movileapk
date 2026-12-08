@@ -14,7 +14,6 @@ import com.dogo.klotinecommercemvvm.domain.util.Resource
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.create.AdminCategoryCreateState
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.create.mapper.toCategory
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.mapper.toProduct
-import com.dogo.klotinecommercemvvm.presentation.util.ComposeFileProvider
 import com.dogo.klotinecommercemvvm.presentation.util.ResultingActivityHandler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -76,15 +75,14 @@ class AdminProductCreateViewModel @Inject constructor(
 
     //selecionar desde galeria
     fun pickImage(imageNumber: Int) = viewModelScope.launch{
-        val result = resultingActivityHandler.getContent("image/*")
-        if(result!=null){
-            if(imageNumber == 1){
-                file1 = ComposeFileProvider.createFileFromUri(context, result)
-                state = state.copy(image1 = result.toString())
-            } else if(imageNumber == 2){
-                file2 = ComposeFileProvider.createFileFromUri(context, result)
-                state = state.copy(image2 = result.toString())
-            }
+        // se copia y reduce fuera del hilo principal; si falla, el handler avisa al usuario
+        val picked = resultingActivityHandler.pickImage(context) ?: return@launch
+        if(imageNumber == 1){
+            file1 = picked.file
+            state = state.copy(image1 = picked.uri.toString())
+        } else if(imageNumber == 2){
+            file2 = picked.file
+            state = state.copy(image2 = picked.uri.toString())
         }
     }
     //tomar foto

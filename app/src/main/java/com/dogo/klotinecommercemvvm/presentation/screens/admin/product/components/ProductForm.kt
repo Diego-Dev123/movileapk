@@ -78,7 +78,7 @@ fun ProductForm(
             NeuTextField(fields.name, onName, label = "Nombre del producto", capitalization = KeyboardCapitalization.Sentences, maxLength = 120)
             NeuTextField(fields.description, onDescription, label = "Descripción", singleLine = false, minLines = 3, maxLength = 2000,
                 capitalization = KeyboardCapitalization.Sentences)
-            NeuTextField(fields.price, onPrice, label = "Precio sin IVA", keyboardType = KeyboardType.Number, maxLength = 12)
+            NeuTextField(fields.price, onPrice, label = "Precio sin IVA", keyboardType = KeyboardType.Number, maxLength = 12, money = true)
         }
         NeuSection("Costos e impuestos", icon = AppIcons.Money, content = pricing)
         extra()

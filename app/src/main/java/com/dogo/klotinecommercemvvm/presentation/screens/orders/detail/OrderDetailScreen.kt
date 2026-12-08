@@ -249,14 +249,19 @@ private fun OrderDetailContent(paddingValues: PaddingValues, order: Order, vm: O
                 }
             }
             NeuDivider(Modifier.padding(vertical = 6.dp))
-            if (order.subtotal != null) {
-                KeyValueRow("Subtotal (sin IVA)", formatPrice(order.subtotal))
-                KeyValueRow("IVA", formatPrice(order.taxTotal ?: 0.0))
-                if ((order.discountTotal ?: 0.0) > 0) {
-                    KeyValueRow("Descuento ${order.couponCode.orEmpty()}".trim(), "- " + formatPrice(order.discountTotal ?: 0.0), valueColor = c.success)
-                }
+            // subtotal e IVA ya vienen con el descuento repartido: productos (con IVA) - descuento = total
+            val discount = order.discountTotal ?: 0.0
+            if (discount > 0) {
+                KeyValueRow("Productos", formatPrice(order.totalValue + discount))
+                KeyValueRow("Descuento ${order.couponCode.orEmpty()}".trim(), "- " + formatPrice(discount), valueColor = c.success)
             }
             KeyValueRow("Total", formatPrice(order.totalValue), emphasize = true, valueColor = c.primary)
+            if (order.subtotal != null && (order.taxTotal ?: 0.0) > 0) {
+                Text(
+                    "Incluye IVA ${formatPrice(order.taxTotal ?: 0.0)} (base ${formatPrice(order.subtotal)})",
+                    style = MaterialTheme.typography.bodySmall, color = c.textSecondary
+                )
+            }
             if ((order.refundedTotal ?: 0.0) > 0) {
                 KeyValueRow("Reembolsado", "- " + formatPrice(order.refundedTotal ?: 0.0), valueColor = c.danger)
             }

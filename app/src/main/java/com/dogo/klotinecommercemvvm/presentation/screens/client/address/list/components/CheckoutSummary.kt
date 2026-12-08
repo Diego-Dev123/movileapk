@@ -64,12 +64,21 @@ fun CheckoutSummary(vm: ClientAddressListViewModel) {
                     color = c.danger, style = MaterialTheme.typography.bodySmall
                 )
             }
-            KeyValueRow("Subtotal (sin IVA)", formatPrice(quote.subtotal))
-            KeyValueRow("IVA", formatPrice(quote.taxTotal))
+            // el backend reparte el descuento antes de separar el IVA: subtotal e IVA ya vienen con el descuento.
+            // Mostrarlos junto a "- descuento" no cuadraba (parecía que el cupón no se aplicaba). Se muestra
+            // productos (precio con IVA, como en el catálogo) - descuento = total, y el IVA incluido aparte.
+            val products = quote.total + quote.discountTotal
+            KeyValueRow("Productos", formatPrice(products))
             if (quote.discountTotal > 0) {
                 KeyValueRow("Descuento ${quote.couponCode.orEmpty()}".trim(), "- " + formatPrice(quote.discountTotal), valueColor = c.success)
             }
             KeyValueRow("Total a pagar", formatPrice(quote.total), emphasize = true, valueColor = c.primary)
+            if (quote.taxTotal > 0) {
+                Text(
+                    "Incluye IVA ${formatPrice(quote.taxTotal)} (base ${formatPrice(quote.subtotal)})",
+                    color = c.textSecondary, style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }

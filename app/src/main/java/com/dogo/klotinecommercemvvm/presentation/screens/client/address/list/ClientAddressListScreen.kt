@@ -49,6 +49,8 @@ fun ClientAddressListScreen(
     vm: ClientAddressListViewModel = hiltViewModel()
 ) {
     val messenger = LocalAppMessenger.current
+    // el formulario de dirección se abre desde aquí: el mapa queda listo de antemano
+    com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components.map.PrewarmAddressMap()
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
             when (event) {
@@ -72,7 +74,8 @@ fun ClientAddressListScreen(
         }
     }
     val c = AppTheme.colors
-    val offersPickup = checkout && vm.pickupPoints.isNotEmpty()
+    // al pagar siempre se ofrece recoger en tienda; si no hay puntos, la vista lo explica
+    val offersPickup = checkout
 
     Scaffold(
         containerColor = c.screen,
@@ -124,7 +127,25 @@ fun ClientAddressListScreen(
             transitionSpec = { fadeIn(Motion.enter()) togetherWith fadeOut(Motion.exit()) },
             label = "delivery"
         ) { pickup ->
-            if (pickup) {
+            if (pickup && vm.pickupPoints.isEmpty()) {
+                val error = vm.pickupError
+                when {
+                    vm.pickupLoading -> com.dogo.klotinecommercemvvm.presentation.screens.client.address.list.components.AddressListSkeleton(paddingValues = paddingValues)
+                    error != null -> com.dogo.klotinecommercemvvm.presentation.components.ErrorStateView(
+                        message = error,
+                        onRetry = vm::retryPickupPoints,
+                        paddingValues = paddingValues
+                    )
+                    else -> com.dogo.klotinecommercemvvm.presentation.components.EmptyStateView(
+                        message = "La tienda aún no tiene puntos de recogida activos. Por ahora elige envío a domicilio.",
+                        paddingValues = paddingValues,
+                        icon = AppIcons.Store,
+                        title = "Sin puntos de recogida",
+                        actionText = "Envío a domicilio",
+                        onAction = { vm.setPickupMode(false) }
+                    )
+                }
+            } else if (pickup) {
                 LazyColumn(
                     Modifier.fillMaxSize().padding(paddingValues),
                     contentPadding = PaddingValues(horizontal = Spacing.screenH, vertical = Spacing.md),

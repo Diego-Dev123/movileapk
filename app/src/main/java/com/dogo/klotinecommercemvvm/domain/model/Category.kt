@@ -12,13 +12,14 @@ data class Category(
     @SerializedName("name") val name: String,
     @SerializedName("description") val description: String,
     @SerializedName("image") val image: String? = null,
+    // oferta automática para todos los productos de la categoría
+    @SerializedName("offer_percent") val offerPercent: Double? = null,
+    @SerializedName("offer_start_at") val offerStartAt: String? = null,
+    @SerializedName("offer_end_at") val offerEndAt: String? = null,
 
     ): Serializable {
-    fun toJson(): String = Gson().toJson(Category(
-        id,
-        name,
-        description,
-        if (!image.isNullOrBlank()) {
+    fun toJson(): String = Gson().toJson(copy(
+        image = if (!image.isNullOrBlank()) {
             URLEncoder.encode(image, StandardCharsets.UTF_8.toString())
         } else {
             ""

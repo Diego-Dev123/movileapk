@@ -24,6 +24,7 @@ import com.dogo.klotinecommercemvvm.domain.useCase.mercado_pago_checkout_service
 import com.dogo.klotinecommercemvvm.domain.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -60,6 +61,11 @@ class ClientAddressListViewModel @Inject constructor(
         private set
     var selectedPointId by mutableStateOf<Long?>(null)
         private set
+    // estado de la carga de puntos: la opción de recoger se muestra siempre y explica si no hay puntos
+    var pickupLoading by mutableStateOf(true)
+        private set
+    var pickupError by mutableStateOf<String?>(null)
+        private set
 
     fun setPickupMode(value: Boolean) {
         pickup = value
@@ -70,9 +76,38 @@ class ClientAddressListViewModel @Inject constructor(
         selectedPointId = id
     }
 
-    // solo se ofrece la recogida si la tienda tiene puntos activos
-    private fun loadPickupPoints() = viewModelScope.launch {
-        (postSale.pickupPoints() as? Resource.Success)?.let { r -> pickupPoints = r.data.filter { it.active && it.id != null } }
+    // solo se ofrece la recogida si la tienda tiene puntos activos. Antes un fallo de red al entrar dejaba la
+    // opción oculta toda la visita: ahora se reintenta y se vuelve a cargar al reintentar o volver a la pantalla
+    private var pickupJob: Job? = null
+
+    fun retryPickupPoints() = loadPickupPoints()
+
+    private fun loadPickupPoints() {
+        if (pickupJob?.isActive == true) return
+        pickupJob = viewModelScope.launch {
+            pickupLoading = pickupPoints.isEmpty()
+            pickupError = null
+            repeat(PICKUP_LOAD_ATTEMPTS) { attempt ->
+                val result = postSale.pickupPoints()
+                if (result is Resource.Failure && attempt == PICKUP_LOAD_ATTEMPTS - 1) {
+                    pickupError = result.message
+                    pickupLoading = false
+                    return@launch
+                }
+                if (result is Resource.Success) {
+                    pickupLoading = false
+                    val points = result.data.filter { it.active && it.id != null }
+                    pickupPoints = points
+                    // el punto elegido dejó de existir o se desactivó: se toma otro
+                    if (selectedPointId != null && points.none { it.id == selectedPointId }) {
+                        selectedPointId = points.firstOrNull()?.id
+                    }
+                    if (pickup && selectedPointId == null) selectedPointId = points.firstOrNull()?.id
+                    return@launch
+                }
+                delay(PICKUP_RETRY_MS * (attempt + 1))
+            }
+        }
     }
 
     // resumen calculado por el backend: IVA, cupón y stock reales
@@ -172,11 +207,11 @@ class ClientAddressListViewModel @Inject constructor(
     private var sessionJob: Job? = null
 
     init {
-        getSessionData()
-        loadPickupPoints()
+        getSessionData() // también carga los puntos de recogida
     }
 
     fun getSessionData() = viewModelScope.launch {
+        loadPickupPoints()
         val user = authUseCase.getSessionData().first().user
         // se lee la elección de la sesión antes de cargar la lista, para no reemplazarla por la primera
         selectedAddress = user?.address
@@ -270,7 +305,10 @@ class ClientAddressListViewModel @Inject constructor(
             return@launch
         }
         if (pickup && selectedPointId == null) {
-            _events.send(AddressListEvent.Error("Elige el punto de recogida"))
+            _events.send(AddressListEvent.Error(
+                if (pickupPoints.isEmpty()) "La tienda aún no tiene puntos de recogida. Elige envío a domicilio."
+                else "Elige el punto de recogida"
+            ))
             return@launch
         }
         val products = cartProducts()
@@ -304,3 +342,6 @@ class ClientAddressListViewModel @Inject constructor(
         AppDeepLinks.post(OrderDeepLink(id, forAdmin = false, fromPayment = true))
     }
 }
+
+private const val PICKUP_LOAD_ATTEMPTS = 3
+private const val PICKUP_RETRY_MS = 1_500L

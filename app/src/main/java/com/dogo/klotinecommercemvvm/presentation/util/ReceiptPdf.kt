@@ -155,12 +155,15 @@ object ReceiptPdf {
             drawRight(canvas, value, RIGHT - 6f, y, p)
             y += 15f
         }
-        if (order.subtotal != null) {
-            total("Subtotal (sin IVA)", formatPrice(order.subtotal))
-            total("IVA", formatPrice(order.taxTotal ?: 0.0))
+        // subtotal e IVA ya vienen con el descuento repartido: productos (IVA incl.) - descuento = total
+        val discount = order.discountTotal ?: 0.0
+        if (discount > 0) {
+            total("Productos (IVA incl.)", formatPrice(order.totalValue + discount))
+            total("Descuento" + (order.couponCode?.let { " ($it)" } ?: ""), "- " + formatPrice(discount))
         }
-        if ((order.discountTotal ?: 0.0) > 0) {
-            total("Descuento" + (order.couponCode?.let { " ($it)" } ?: ""), "- " + formatPrice(order.discountTotal ?: 0.0))
+        if (order.subtotal != null) {
+            total("Base gravable", formatPrice(order.subtotal))
+            total("IVA incluido", formatPrice(order.taxTotal ?: 0.0))
         }
         canvas.drawLine(labelX, y - 9f, RIGHT, y - 9f, rule)
         y += 2f

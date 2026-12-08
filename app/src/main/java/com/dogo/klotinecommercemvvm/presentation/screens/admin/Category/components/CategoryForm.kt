@@ -2,6 +2,7 @@ package com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.compone
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +36,8 @@ fun CategoryForm(
     onPickImage: () -> Unit,
     submitText: String,
     onSubmit: () -> Unit,
-    loading: Boolean
+    loading: Boolean,
+    extra: @Composable ColumnScope.() -> Unit = {}
 ) {
     Column(
         Modifier.padding(paddingValues).fillMaxSize().verticalScroll(rememberScrollState())
@@ -50,6 +52,7 @@ fun CategoryForm(
             NeuTextField(description, onDescription, label = "Descripción", singleLine = false, minLines = 3, maxLength = 500,
                 capitalization = KeyboardCapitalization.Sentences)
         }
+        extra()
         NeuButton(submitText, onSubmit, Modifier.fillMaxWidth(), size = ButtonSize.Large, loading = loading)
         Spacer(Modifier.height(Spacing.sm))
     }

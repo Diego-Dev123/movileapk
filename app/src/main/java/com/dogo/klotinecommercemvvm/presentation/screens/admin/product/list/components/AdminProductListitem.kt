@@ -26,6 +26,8 @@ fun AdminProductListItem(navController: NavHostController, product: Product, onD
         title = product.name,
         description = product.description,
         price = product.salePrice,
+        originalPrice = product.listPrice.takeIf { product.hasDiscount },
+        badge = product.offerBadge,
         imageOnSide = true,
         actions = {
             Column(

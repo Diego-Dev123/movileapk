@@ -79,7 +79,9 @@ fun NeuTextField(
     imeAction: ImeAction = ImeAction.Next,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
     onDone: (() -> Unit)? = null,
-    maxLength: Int? = null
+    maxLength: Int? = null,
+    // monto en pesos: se ve con separador de miles; el valor sigue siendo solo dígitos
+    money: Boolean = false
 ) {
     val c = AppTheme.colors
     val focusManager = LocalFocusManager.current
@@ -144,7 +146,11 @@ fun NeuTextField(
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = if (enabled) c.textPrimary else c.disabledContent),
                         cursorBrush = SolidColor(c.primary),
                         interactionSource = interaction,
-                        visualTransformation = if (password && !visible) PasswordVisualTransformation() else VisualTransformation.None,
+                        visualTransformation = when {
+                            password && !visible -> PasswordVisualTransformation()
+                            money -> com.dogo.klotinecommercemvvm.presentation.util.ThousandsTransformation
+                            else -> VisualTransformation.None
+                        },
                         keyboardOptions = KeyboardOptions(
                             capitalization = capitalization,
                             keyboardType = if (password) KeyboardType.Password else keyboardType,

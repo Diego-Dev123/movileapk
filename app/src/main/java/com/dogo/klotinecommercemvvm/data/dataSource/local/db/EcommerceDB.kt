@@ -16,7 +16,7 @@ import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.ShoppingBagEnti
 @Database(
     entities = [CategoryEntity::class, ProductEntity::class, ShoppingBagEntity::class, AddressEntity::class,
         com.dogo.klotinecommercemvvm.data.dataSource.local.entity.RecentViewEntity::class],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 abstract class EcommerceDB: RoomDatabase(){
@@ -30,6 +30,17 @@ abstract class EcommerceDB: RoomDatabase(){
     abstract fun recentViewsDao(): com.dogo.klotinecommercemvvm.data.dataSource.local.dao.RecentViewsDao
 
     companion object {
+        // 8 -> 9: oferta automática vigente del producto (para el precio tachado sin conexión)
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `products` ADD COLUMN `active_offer_percent` REAL")
+                db.execSQL("ALTER TABLE `products` ADD COLUMN `active_offer_ends_at` TEXT")
+                db.execSQL("ALTER TABLE `categories` ADD COLUMN `offer_percent` REAL")
+                db.execSQL("ALTER TABLE `categories` ADD COLUMN `offer_start_at` TEXT")
+                db.execSQL("ALTER TABLE `categories` ADD COLUMN `offer_end_at` TEXT")
+            }
+        }
+
         // 7 -> 8: precio con IVA calculado por el backend (el precio guardado es sin IVA)
         val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {

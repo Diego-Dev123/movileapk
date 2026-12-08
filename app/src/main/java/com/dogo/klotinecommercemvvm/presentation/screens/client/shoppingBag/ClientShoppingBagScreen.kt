@@ -18,6 +18,8 @@ import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 @Composable
 fun ClientShoppingBagScreen(navController: NavHostController, vm: ClientShoppingBagViewModel = hiltViewModel()){
     val messenger = LocalAppMessenger.current
+    // el formulario de dirección se abre desde aquí: el mapa queda listo de antemano
+    com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components.map.PrewarmAddressMap()
     LaunchedEffect(Unit) { vm.messages.collect { messenger.show(it, MessageType.Error) } }
     Scaffold(
         containerColor = AppTheme.colors.screen,

@@ -61,7 +61,8 @@ fun ProductPricingFields(
             label = "Costo (opcional)",
             icon = Icons.Outlined.Info,
             keyboardType = KeyboardType.Decimal,
-            singleLine = true
+            singleLine = true,
+            money = true
         )
         Text("IVA (se suma al precio)", style = androidx.compose.material3.MaterialTheme.typography.labelLarge, color = AppTheme.colors.textSecondary)
         NeuSegmented(

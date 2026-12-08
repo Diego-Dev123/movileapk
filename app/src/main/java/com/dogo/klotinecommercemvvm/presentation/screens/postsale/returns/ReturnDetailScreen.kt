@@ -208,6 +208,7 @@ private fun ApproveSheet(r: ReturnRequest, vm: ReturnDetailViewModel) {
             onValueChange = { amountText = it.filter(Char::isDigit) },
             label = "Monto a reembolsar (máx. ${formatPrice(max)})",
             keyboardType = KeyboardType.Number,
+            money = true,
             errorText = error,
             maxLength = 12
         )
