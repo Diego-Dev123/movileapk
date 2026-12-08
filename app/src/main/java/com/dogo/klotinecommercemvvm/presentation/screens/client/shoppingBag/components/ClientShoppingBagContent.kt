@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.dogo.klotinecommercemvvm.domain.model.ShoppingBagProduct
 
 @Composable
-fun ClientShoppingBagContent(paddingValues: PaddingValues, shoppingBag : List<ShoppingBagProduct>) {
+fun ClientShoppingBagContent(paddingValues: PaddingValues, shoppingBag : List<ShoppingBagProduct>, vm: com.dogo.klotinecommercemvvm.presentation.screens.client.shoppingBag.ClientShoppingBagViewModel) {
 
     LazyColumn(
         modifier = Modifier
@@ -24,7 +24,7 @@ fun ClientShoppingBagContent(paddingValues: PaddingValues, shoppingBag : List<Sh
             items = shoppingBag,
             key = { it.id }
         ){
-            ClientShoppingBagItem(shoppingBagProduct =  it)
+            ClientShoppingBagItem(shoppingBagProduct = it, vm = vm)
         }
     }
 }

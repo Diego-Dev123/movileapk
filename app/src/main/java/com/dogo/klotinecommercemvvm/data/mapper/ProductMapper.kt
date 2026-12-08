@@ -14,7 +14,17 @@ fun ProductEntity.toProduct(): Product {
         image2 = ImageUrl.normalize(image2),
         price = price,
         idCategory = idCategory,
-        imageToUpdate = null
+        imageToUpdate = null,
+        available = available,
+        stockStatus = stockStatus,
+        phase = phase,
+        effectivePrice = effectivePrice,
+        launchAt = launchAt,
+        presaleStartAt = presaleStartAt,
+        presaleEndAt = presaleEndAt,
+        presaleLeft = presaleLeft,
+        priceWithTax = priceWithTax,
+        appliedTaxRate = appliedTaxRate
     )
 }
 
@@ -26,6 +36,16 @@ fun Product.toProductEntity(): ProductEntity {
         image1 = ImageUrl.normalize(image1) ?: "",
         image2 = ImageUrl.normalize(image2) ?: "",
         price = price,
-        idCategory = idCategory
+        idCategory = idCategory,
+        available = available,
+        stockStatus = stockStatus,
+        phase = phase,
+        effectivePrice = effectivePrice,
+        launchAt = launchAt,
+        presaleStartAt = presaleStartAt,
+        presaleEndAt = presaleEndAt,
+        presaleLeft = presaleLeft,
+        priceWithTax = priceWithTax,
+        appliedTaxRate = appliedTaxRate
     )
 }

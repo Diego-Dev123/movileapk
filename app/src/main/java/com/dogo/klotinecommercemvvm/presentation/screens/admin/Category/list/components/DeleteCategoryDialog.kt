@@ -1,5 +1,8 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.list.components
 
+import androidx.compose.material.icons.outlined.Delete
+import com.dogo.klotinecommercemvvm.presentation.components.Tone
+import com.dogo.klotinecommercemvvm.presentation.components.NeuDialog
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -22,19 +25,15 @@ fun DeleteCategoryDialog(
         else -> "¿Deseas mover esta categoría a la papelera?"
     }
 
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text("Eliminar \"${candidate.category.name}\"") },
-        text = { Text(text) },
-        confirmButton = {
-            TextButton(
-                enabled = !candidate.checking,
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFDC2626))
-            ) { Text("Eliminar") }
-        },
-        dismissButton = {
-            TextButton(onClick = onCancel) { Text("Cancelar") }
-        }
+    NeuDialog(
+        onDismiss = onCancel,
+        title = "Eliminar \"${candidate.category.name}\"",
+        message = text,
+        icon = androidx.compose.material.icons.Icons.Outlined.Delete,
+        tone = Tone.Danger,
+        confirmText = "Eliminar",
+        onConfirm = onConfirm,
+        destructive = true,
+        confirmEnabled = !candidate.checking
     )
 }

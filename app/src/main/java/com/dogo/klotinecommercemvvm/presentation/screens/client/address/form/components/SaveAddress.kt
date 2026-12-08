@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,8 +26,8 @@ import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.Cli
 
 // Botón principal anclado abajo: sube con el teclado para que siempre quede visible.
 @Composable
-fun SaveAddressBar(saving: Boolean, onSave: () -> Unit) {
-    Surface(color = Color.White, shadowElevation = 8.dp) {
+fun SaveAddressBar(saving: Boolean, onSave: () -> Unit, text: String? = null) {
+    Surface(color = AppTheme.colors.screen) {
         Box(
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
@@ -36,7 +37,7 @@ fun SaveAddressBar(saving: Boolean, onSave: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                text = if (saving) "Guardando…" else "Guardar dirección",
+                text = if (saving) "Guardando…" else text ?: "Guardar dirección",
                 icon = Icons.Default.Check,
                 enabled = !saving,
                 onClick = onSave

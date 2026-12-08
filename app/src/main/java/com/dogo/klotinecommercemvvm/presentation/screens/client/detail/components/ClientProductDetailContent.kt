@@ -1,5 +1,18 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.detail.components
 
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.ShoppingCart
+import com.dogo.klotinecommercemvvm.presentation.components.AppIcons
+import com.dogo.klotinecommercemvvm.presentation.components.ButtonSize
+import com.dogo.klotinecommercemvvm.presentation.components.ButtonVariant
+import com.dogo.klotinecommercemvvm.presentation.components.NeuButton
+import com.dogo.klotinecommercemvvm.presentation.components.NeuStepper
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,9 +40,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
 import com.dogo.klotinecommercemvvm.ui.theme.BlueTint
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +54,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.dogo.klotinecommercemvvm.presentation.components.LocalAppMessenger
+import com.dogo.klotinecommercemvvm.presentation.components.MessageType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,8 +67,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.dogo.klotinecommercemvvm.presentation.screens.client.detail.ClientProductDetailViewModel
 import com.dogo.klotinecommercemvvm.presentation.util.formatPrice
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import com.optic.ecommerceappmvvm.presentation.components.DotsIndicator
 import com.optic.ecommerceappmvvm.presentation.components.SliderView
 import kotlinx.coroutines.delay
@@ -75,26 +86,45 @@ fun ClientProductDetailContent(
 
     val images = vm.productImages
     val state = rememberPagerState(pageCount = { images.size })
-    val unitPrice = vm.product.price
+
+    // "Producto agregado al carrito" (o pedir la cantidad si está en 0)
+    val messenger = LocalAppMessenger.current
+    LaunchedEffect(Unit) {
+        vm.messages.collect { message ->
+            val added = message.endsWith("agregado al carrito")
+            messenger.show(message, if (added) MessageType.Success else MessageType.Info)
+        }
+    }
+    val unitPrice = vm.product.salePrice // con IVA
+    val productId = vm.product.id?.toLongOrNull()
+    val favorites by com.dogo.klotinecommercemvvm.notification.UserLists.favorites.collectAsState()
+    val alerts by com.dogo.klotinecommercemvvm.notification.UserLists.alerts.collectAsState()
+    val isFavorite = productId != null && productId in favorites
+    val hasAlert = productId != null && productId in alerts
+    if (vm.showReviewDialog) {
+        com.dogo.klotinecommercemvvm.presentation.components.ReviewDialog(vm.product.name, vm.sendingReview,
+            onDismiss = { vm.showReviewDialog = false }, onSend = vm::sendReview)
+    }
 
     BoxWithConstraints(
         modifier = Modifier
             .padding(paddingValues)
             .fillMaxSize()
-            .background(Color(0xFFF7FBFE))
+            .background(AppTheme.colors.screen)
     ) {
         //en teléfonos pequeños el héroe se encoge para que la tarjeta de abajo conserve espacio útil
         val heroHeight = (maxHeight * HeroScreenFraction).coerceIn(HeroMinHeight, HeroMaxHeight)
 
-        ProductHero(state = state, images = images, heroHeight = heroHeight, onBack = onBack)
+        ProductHero(state = state, images = images, heroHeight = heroHeight, onBack = onBack,
+            favorite = isFavorite, onFavorite = { vm.toggleFavorite(isFavorite) })
 
-        Card(
+        NeuCard(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = heroHeight - SheetOverlap)
-                .shadow(12.dp, RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)),
+                .shadow(4.dp, RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)),
             shape = RoundedCornerShape(topEnd = 40.dp, topStart = 40.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            contentPadding = PaddingValues(0.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -111,15 +141,34 @@ fun ClientProductDetailContent(
                         text = vm.product.name,
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp,
-                        color = grisOscuro
+                        color = AppTheme.colors.textPrimary
                     )
                     Text(
                         modifier = Modifier.padding(top = 4.dp),
                         text = formatPrice(unitPrice),
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
-                        color = Blue_800
+                        color = AppTheme.colors.primary
                     )
+                    vm.reviews?.takeIf { it.count > 0 }?.let { r ->
+                        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            com.dogo.klotinecommercemvvm.presentation.components.Stars(r.average)
+                            Text("  ${r.average} · ${r.count} ${if (r.count == 1L) "reseña" else "reseñas"}",
+                                fontSize = 13.sp, color = AppTheme.colors.textSecondary)
+                        }
+                    }
+                    StockBadge(vm.product)
+                    // agotado: suscribirse al aviso de disponibilidad
+                    if (vm.product.isSoldOut && productId != null) {
+                        NeuButton(
+                            text = if (hasAlert) "Te avisaremos · cancelar aviso" else "Avísame cuando vuelva",
+                            onClick = { vm.toggleAlert(hasAlert) },
+                            modifier = Modifier.padding(top = 8.dp),
+                            variant = ButtonVariant.Secondary,
+                            size = ButtonSize.Medium,
+                            icon = androidx.compose.material.icons.Icons.Default.Notifications
+                        )
+                    }
 
                     SectionDivider()
                     SectionTitle("Descripción")
@@ -127,7 +176,7 @@ fun ClientProductDetailContent(
                         text = vm.product.description,
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
-                        color = Color.DarkGray
+                        color = AppTheme.colors.textSecondary
                     )
 
                     SectionDivider()
@@ -135,8 +184,14 @@ fun ClientProductDetailContent(
                     OrderRow("Cantidad" ,"${vm.quantity}")
                     Spacer(modifier = Modifier.height(4.dp))
                     OrderRow("Precio por unidad", formatPrice(unitPrice))
+                    vm.product.taxAmount?.takeIf { it > 0 }?.let { tax ->
+                        val rate = vm.product.appliedTaxRate?.let { r -> if (r % 1.0 == 0.0) "${r.toInt()} %" else "$r %" }.orEmpty()
+                        OrderRow("IVA incluido $rate".trim(), formatPrice(tax * vm.quantity))
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     OrderRow("Total", formatPrice(vm.price), bold = true)
+
+                    ReviewsSection(vm)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -146,57 +201,17 @@ fun ClientProductDetailContent(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        modifier = Modifier
-                            .height(48.dp)
-                            .width(120.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        color = grisOscuro,
-                        shadowElevation = 6.dp
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .clickable { vm.remove() }
-                                    .padding(horizontal = 12.dp),
-                                text = "-",
-                                fontSize = 24.sp,
-                                color = Color.White
-                            )
-                            Text(
-                                text = vm.quantity.toString(),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Text(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .clickable { vm.add() }
-                                    .padding(horizontal = 12.dp),
-                                text = "+",
-                                fontSize = 24.sp,
-                                color = Color.White
-                            )
-                        }
-                    }
-
-                    Button(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Blue_800),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
-                        onClick = { vm.saveItem() }
-                    ) {
-                        Text(text = "AGREGAR", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    }
+                    NeuStepper(
+                        value = vm.quantity,
+                        onChange = { if (it > vm.quantity) vm.add() else if (it < vm.quantity) vm.remove() }
+                    )
+                    NeuButton(
+                        text = if (vm.product.isSoldOut) "Agotado" else "Agregar al carrito",
+                        onClick = { vm.saveItem() },
+                        modifier = Modifier.weight(1f),
+                        icon = androidx.compose.material.icons.Icons.Default.ShoppingCart,
+                        enabled = !vm.product.isSoldOut
+                    )
                 }
             }
         }
@@ -214,16 +229,18 @@ private const val AutoScrollMillis = 6000L
 
 /** Zona de fotos: fondo en degradado azul suave, carrusel, botón de volver, contador y puntos. */
 @Composable
-private fun ProductHero(state: PagerState, images: List<String>, heroHeight: Dp, onBack: () -> Unit) {
+private fun ProductHero(state: PagerState, images: List<String>, heroHeight: Dp, onBack: () -> Unit,
+                        favorite: Boolean, onFavorite: () -> Unit) {
+    val c = AppTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(heroHeight)
-            .background(Brush.verticalGradient(listOf(BlueTint, Color(0xFFF7FBFE))))
+            .background(Brush.verticalGradient(listOf(c.primarySoft, c.screen)))
             .drawBehind {
                 //mismos círculos translúcidos que la pantalla de roles, para mantener el lenguaje visual
-                drawCircle(Blue_500.copy(alpha = 0.10f), radius = size.width * 0.5f, center = Offset(size.width * 0.95f, size.height * 0.08f))
-                drawCircle(Teal_500.copy(alpha = 0.10f), radius = size.width * 0.38f, center = Offset(size.width * 0.02f, size.height * 0.62f))
+                drawCircle(c.info.copy(alpha = 0.10f), radius = size.width * 0.5f, center = Offset(size.width * 0.95f, size.height * 0.08f))
+                drawCircle(c.accent.copy(alpha = 0.10f), radius = size.width * 0.38f, center = Offset(size.width * 0.02f, size.height * 0.62f))
             }
     ) {
         SliderView(
@@ -245,7 +262,10 @@ private fun ProductHero(state: PagerState, images: List<String>, heroHeight: Dp,
             verticalAlignment = Alignment.CenterVertically
         ) {
             HeroButton(onClick = onBack)
-            if (images.size > 1) PhotoCounter(state)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (images.size > 1) PhotoCounter(state)
+                FavoriteButton(favorite, onFavorite)
+            }
         }
 
         if (images.size > 1) {
@@ -269,15 +289,15 @@ private fun PagerDots(state: PagerState, modifier: Modifier = Modifier) {
 private fun PhotoCounter(state: PagerState) {
     Box(
         modifier = Modifier
-            .shadow(4.dp, CircleShape)
-            .background(Color.White.copy(alpha = 0.92f), CircleShape)
+            .shadow(2.dp, CircleShape)
+            .background(AppTheme.colors.card.copy(alpha = 0.92f), CircleShape)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
             text = "${state.currentPage + 1}/${state.pageCount}",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
-            color = grisOscuro
+            color = AppTheme.colors.textPrimary
         )
     }
 }
@@ -287,8 +307,8 @@ private fun HeroButton(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(44.dp)
-            .shadow(4.dp, CircleShape)
-            .background(Color.White.copy(alpha = 0.92f), CircleShape)
+            .shadow(2.dp, CircleShape)
+            .background(AppTheme.colors.card.copy(alpha = 0.92f), CircleShape)
             .clip(CircleShape)
             .clickable(onClickLabel = "Volver", role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -296,7 +316,7 @@ private fun HeroButton(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = "Volver",
-            tint = grisOscuro
+            tint = AppTheme.colors.textSecondary
         )
     }
 }
@@ -308,7 +328,7 @@ private fun SectionTitle(text: String) {
         text = text,
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
-        color = grisOscuro
+        color = AppTheme.colors.textPrimary
     )
 }
 
@@ -317,7 +337,7 @@ private fun SectionDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(vertical = 12.dp),
         thickness = 1.dp,
-        color = Color(0xFFE3E3E8)
+        color = AppTheme.colors.divider
     )
 }
 
@@ -331,7 +351,7 @@ private fun OrderRow(label: String, value: String, bold: Boolean = false) {
             text = label,
             fontSize = if (bold) 15.sp else 14.sp,
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            color = if (bold) Color.Black else Color.DarkGray
+            color = if (bold) AppTheme.colors.textPrimary else AppTheme.colors.textSecondary
         )
         Text(
             text = value,
@@ -342,3 +362,81 @@ private fun OrderRow(label: String, value: String, bold: Boolean = false) {
 }
 
 
+
+// disponibilidad: agotado, últimas unidades o en stock (null = sin control, no se muestra)
+@Composable
+private fun StockBadge(product: com.dogo.klotinecommercemvvm.domain.model.Product) {
+    val colors = AppTheme.colors
+    val (text, color) = when {
+        product.isSoldOut -> "Agotado" to colors.danger
+        product.isLowStock -> "¡Últimas ${product.available} unidades!" to colors.warning
+        product.available != null -> "${product.available} disponibles" to colors.success
+        else -> return
+    }
+    Text(
+        modifier = Modifier.padding(top = 6.dp),
+        text = text,
+        color = color,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp
+    )
+}
+
+@Composable
+private fun FavoriteButton(favorite: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .shadow(2.dp, CircleShape)
+            .background(AppTheme.colors.card.copy(alpha = 0.92f), CircleShape)
+            .clip(CircleShape)
+            .clickable(onClickLabel = if (favorite) "Quitar de deseos" else "Guardar en deseos", role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = if (favorite) "En tu lista de deseos" else "Agregar a tu lista de deseos",
+            tint = if (favorite) AppTheme.colors.danger else AppTheme.colors.textSecondary
+        )
+    }
+}
+
+// reseñas verificadas: resumen por estrellas, botón para calificar si ya lo recibió y lista
+@Composable
+private fun ReviewsSection(vm: ClientProductDetailViewModel) {
+    val r = vm.reviews ?: return
+    SectionDivider()
+    SectionTitle("Reseñas")
+    if (r.count == 0L) Text("Aún no hay reseñas", fontSize = 13.sp, color = AppTheme.colors.textSecondary)
+    if (r.count > 0) {
+        r.distribution.withIndex().reversed().forEach { (i, n) ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 1.dp)) {
+                Text("${i + 1}★", fontSize = 12.sp, color = AppTheme.colors.textSecondary, modifier = Modifier.width(28.dp))
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { if (r.count == 0L) 0f else n.toFloat() / r.count },
+                    modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape),
+                    color = com.dogo.klotinecommercemvvm.ui.theme.AppTheme.colors.warning,
+                    trackColor = AppTheme.colors.textSecondary.copy(alpha = 0.15f)
+                )
+                Text("$n", fontSize = 12.sp, color = AppTheme.colors.textSecondary, modifier = Modifier.width(32.dp).padding(start = 8.dp))
+            }
+        }
+    }
+    if (r.canReview) {
+        NeuButton("Calificar este producto", { vm.showReviewDialog = true }, Modifier.padding(top = 8.dp),
+            variant = ButtonVariant.Secondary, size = ButtonSize.Medium)
+    }
+    r.reviews.take(20).forEach { rev ->
+        Column(Modifier.padding(top = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.dogo.klotinecommercemvvm.presentation.components.Stars(rev.rating.toDouble(), 14)
+                Text("  ${rev.userName}${if (rev.mine) " (tú)" else ""} · Compra verificada", fontSize = 12.sp,
+                    color = AppTheme.colors.textSecondary)
+            }
+            rev.comment?.let { Text(it, fontSize = 14.sp, color = AppTheme.colors.textPrimary) }
+            if (rev.commentHidden && rev.mine) Text("Tu comentario fue ocultado por moderación", fontSize = 11.sp, color = AppTheme.colors.warning)
+            rev.adminReply?.let { Text("Respuesta de la tienda: $it", fontSize = 13.sp, color = AppTheme.colors.textSecondary,
+                modifier = Modifier.padding(start = 12.dp, top = 4.dp)) }
+        }
+    }
+}

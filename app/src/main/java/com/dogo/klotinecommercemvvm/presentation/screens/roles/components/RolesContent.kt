@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.roles.components
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +33,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.presentation.components.JumpingCart
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
-import com.dogo.klotinecommercemvvm.ui.theme.RolesBackground
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import com.dogo.klotinecommercemvvm.presentation.screens.roles.RolesViewModel
 
 @Composable
@@ -51,12 +48,13 @@ fun RolesContent(paddingValues: PaddingValues, navController: NavHostController,
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(RolesBackground))
+                .background(Brush.verticalGradient(listOf(AppTheme.colors.primarySoft, AppTheme.colors.screen, AppTheme.colors.accentSoft)))
         )
+        val c = AppTheme.colors
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawCircle(Blue_500.copy(alpha = 0.14f), radius = size.width * 0.55f, center = Offset(size.width * 0.95f, size.height * 0.05f))
-            drawCircle(Teal_500.copy(alpha = 0.14f), radius = size.width * 0.45f, center = Offset(size.width * 0.05f, size.height * 0.95f))
-            drawCircle(Blue_500.copy(alpha = 0.10f), radius = size.width * 0.25f, center = Offset(size.width * 0.85f, size.height * 0.7f))
+            drawCircle(c.info.copy(alpha = 0.14f), radius = size.width * 0.55f, center = Offset(size.width * 0.95f, size.height * 0.05f))
+            drawCircle(c.accent.copy(alpha = 0.14f), radius = size.width * 0.45f, center = Offset(size.width * 0.05f, size.height * 0.95f))
+            drawCircle(c.info.copy(alpha = 0.10f), radius = size.width * 0.25f, center = Offset(size.width * 0.85f, size.height * 0.7f))
         }
 
         Column(
@@ -74,14 +72,14 @@ fun RolesContent(paddingValues: PaddingValues, navController: NavHostController,
                 text = if (user?.name.isNullOrBlank()) "Bienvenido" else "Hola, ${user?.name}",
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 26.sp,
-                color = grisOscuro,
+                color = AppTheme.colors.textPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
                 modifier = Modifier.padding(top = 4.dp),
                 text = "¿Cómo quieres ingresar hoy?",
                 fontSize = 15.sp,
-                color = Color(0xFF6B7280),
+                color = AppTheme.colors.textSecondary,
                 textAlign = TextAlign.Center
             )
 

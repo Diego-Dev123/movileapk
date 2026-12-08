@@ -16,9 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 
-private val InactiveDot = Color(0xFFC3CCD6)
 
 /** Puntos del carrusel: el activo se alarga en forma de píldora azul; los demás son círculos grises. */
 @Composable
@@ -35,7 +34,7 @@ fun DotsIndicator(
         repeat(totalDots) { index ->
             val selected = index == selectedIndex
             val width by animateDpAsState(if (selected) 22.dp else 8.dp, label = "dotWidth")
-            val color by animateColorAsState(if (selected) Blue_800 else InactiveDot, label = "dotColor")
+            val color by animateColorAsState(if (selected) AppTheme.colors.primary else AppTheme.colors.disabledContent, label = "dotColor")
             Box(
                 modifier = Modifier
                     .height(8.dp)

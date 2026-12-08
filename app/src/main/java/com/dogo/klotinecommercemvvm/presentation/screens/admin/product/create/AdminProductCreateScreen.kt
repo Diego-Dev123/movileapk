@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.util.Log
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -7,7 +8,6 @@ import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTopBar
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.components.AdminProductCreateContent
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.components.CreateProduct
-import com.dogo.klotinecommercemvvm.ui.theme.Gris200
 
 @Composable
 fun AdminProductCreateScreen(navController: NavHostController, categoryParam : String){
@@ -17,12 +17,12 @@ fun AdminProductCreateScreen(navController: NavHostController, categoryParam : S
     Scaffold(
         topBar = {
             DefaultTopBar(
-                title = "nuevo producto",
+                title = "Nuevo producto",
                 upAvailable = true,
                 navController = navController
             )
         },
-        containerColor = Gris200
+        containerColor = AppTheme.colors.screen
     ) {paddingValues ->
         AdminProductCreateContent(paddingValues = paddingValues)
     }

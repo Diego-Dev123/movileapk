@@ -1,5 +1,7 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.auth.register.components
 
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,13 +61,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.domain.util.Resource
+import com.dogo.klotinecommercemvvm.presentation.components.AuthBackground
 import com.dogo.klotinecommercemvvm.presentation.components.AuthButton
+import com.dogo.klotinecommercemvvm.presentation.components.NeuIconButton
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTextField
 import com.dogo.klotinecommercemvvm.presentation.components.JumpingCart
 import com.dogo.klotinecommercemvvm.presentation.screens.auth.register.RegisterViewModel
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 
 @Composable
 fun RegisterContent(
@@ -78,17 +79,7 @@ fun RegisterContent(
     val loading = vm.registerResponse is Resource.Loading
     val fieldShape = RoundedCornerShape(14.dp)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            modifier = Modifier.fillMaxSize(),
-            painter = painterResource(id = R.drawable.banner),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            colorFilter = ColorFilter.colorMatrix(
-                ColorMatrix().apply { setToScale(0.5f, 0.5f, 0.5f, 1f) }
-            )
-        )
-
+    AuthBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -98,19 +89,13 @@ fun RegisterContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                IconButton(
-                    modifier = Modifier
-                        .padding(start = 8.dp, top = 4.dp)
-                        .size(44.dp)
-                        .background(Color.Black.copy(alpha = 0.3f), CircleShape),
-                    onClick = onBack
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Volver",
-                        tint = Color.White
-                    )
-                }
+                NeuIconButton(
+                    Icons.Default.ArrowBack,
+                    "Volver",
+                    onBack,
+                    modifier = Modifier.padding(start = 12.dp, top = 6.dp),
+                    size = 44.dp
+                )
             }
 
             JumpingCart(size = 84.dp)
@@ -119,25 +104,24 @@ fun RegisterContent(
                 modifier = Modifier.padding(top = 10.dp),
                 text = "Crea tu cuenta",
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                color = AppTheme.colors.textPrimary,
                 fontSize = 24.sp
             )
             Text(
                 text = "Ingresa tus datos para registrarte",
-                color = Color.White.copy(alpha = 0.85f),
+                color = AppTheme.colors.textSecondary,
                 fontSize = 13.sp
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Card(
-                modifier = Modifier
+            NeuCard(
+            modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                shape = RoundedCornerShape(topEnd = 32.dp, topStart = 32.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.7f))
-            ) {
+            shape = RoundedCornerShape(topEnd = 32.dp, topStart = 32.dp),
+            contentPadding = PaddingValues(0.dp)
+        ) {
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                     val minHeight = maxHeight
 
@@ -234,14 +218,14 @@ fun RegisterContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.Center
                             ) {
-                                Text(text = "¿Ya tienes cuenta?", fontSize = 14.sp, color = grisOscuro)
+                                Text(text = "¿Ya tienes cuenta?", fontSize = 14.sp, color = AppTheme.colors.textPrimary)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     modifier = Modifier.clickable { onBack() },
                                     text = "Inicia sesión",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Blue_800
+                                    color = AppTheme.colors.primary
                                 )
                             }
                         }

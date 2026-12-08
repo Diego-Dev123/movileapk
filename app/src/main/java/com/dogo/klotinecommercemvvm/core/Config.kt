@@ -1,14 +1,11 @@
 package com.dogo.klotinecommercemvvm.core
 
+import com.dogo.klotinecommercemvvm.BuildConfig
+
 object Config {
-    //real
-   //const val BASE_URL = "http://192.168.132.1:3000/"
-//otra    Dirección IPv4. . . . . . . . . . . . . . : 192.168.18.9
-
-  //  const val BASE_URL = "http://192.168.18.9:3000/"
-
-
-    const val BASE_URL = "http://127.0.0.1:3000/"
+    // definidas en app/build.gradle.kts (BACKEND_URL en gradle.properties o backend.url en local.properties)
+    val BASE_URL: String = BuildConfig.API_URL
+    val WS_URL: String = BuildConfig.WS_URL
     const val AUTH_PREFERENCE = "AUTH_PREF"
 
     const val AUTH_KEY = "AUTH_KEY"

@@ -9,6 +9,8 @@ fun AdminProductUpdateState.toProduct(): Product{
         description = description,
         idCategory = idCategory,
         price = price,
+        costPrice = cost.toDoubleOrNull(),
+        taxRate = taxRate,
         imageToUpdate = imageToUpdate.toList(),
         image1 = image1,
         image2 = image2

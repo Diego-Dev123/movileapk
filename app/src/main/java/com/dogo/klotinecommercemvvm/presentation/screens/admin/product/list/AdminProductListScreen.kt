@@ -1,5 +1,9 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.product.list
 
+import androidx.compose.material.icons.outlined.Delete
+import com.dogo.klotinecommercemvvm.presentation.components.Tone
+import com.dogo.klotinecommercemvvm.presentation.components.NeuDialog
+import com.dogo.klotinecommercemvvm.presentation.components.NeuFab
 import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -50,19 +54,9 @@ fun AdminProductListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                modifier = Modifier.padding(bottom = 30.dp),
-                containerColor = Blue_800,
-                contentColor = Color.White,
-                onClick = {
+            NeuFab(Icons.Default.Add, "Agregar producto", onClick = {
                     navController.navigate(route = AdminCategoryScreen.ProductCreate.passCategory(categoryParse))
-                }
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Add"
-                )
-            }
+                }, modifier = Modifier.padding(bottom = 30.dp))
         }
     ) {paddingValues ->
         GetProducts(
@@ -74,23 +68,18 @@ fun AdminProductListScreen(
     DeleteProducts()
 
     productToDelete?.let { product ->
-        AlertDialog(
-            onDismissRequest = { productToDelete = null },
-            title = { Text("Eliminar producto") },
-            text = {
-                Text("\"${product.name}\" se moverá a la papelera y dejará de aparecer en el catálogo del cliente. Podrás restaurarlo desde la papelera.")
+        NeuDialog(
+            onDismiss = { productToDelete = null },
+            title = "Eliminar producto",
+            message = "\"${product.name}\" se moverá a la papelera y dejará de aparecer en el catálogo del cliente. Podrás restaurarlo desde la papelera.",
+            icon = Icons.Outlined.Delete,
+            tone = Tone.Danger,
+            confirmText = "Eliminar",
+            onConfirm = {
+                product.id?.let { vm.deleteProducts(it) }
+                productToDelete = null
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    product.id?.let { vm.deleteProducts(it) }
-                    productToDelete = null
-                },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFDC2626))
-                ) { Text("Eliminar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { productToDelete = null }) { Text("Cancelar") }
-            }
+            destructive = true
         )
     }
 }

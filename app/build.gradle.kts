@@ -1,6 +1,4 @@
-import java.io.ByteArrayOutputStream
-import javax.inject.Inject
-import org.gradle.process.ExecOperations
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -10,6 +8,23 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.android)
 }
+
+// push: solo si existe app/google-services.json (con el paquete com.dogo.klotinecommercemvvm); sin él compila sin notificaciones
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("Sin app/google-services.json: la app compila sin notificaciones push")
+}
+
+// URL del backend (una sola fuente): por defecto el servidor desplegado en Railway (gradle.properties: BACKEND_URL).
+// Para usar el backend local sin tocar el repositorio, añade en local.properties (no se sube a git):
+//   backend.url=http://10.0.2.2:3000/      (emulador)   o   http://IP_DEL_PC:3000/ (celular en la misma red)
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val backendUrl: String = (localProps.getProperty("backend.url")?.takeIf { it.isNotBlank() }
+    ?: providers.gradleProperty("BACKEND_URL").get()).trim().trimEnd('/') + "/"
+val backendWsUrl: String = backendUrl.replaceFirst(Regex("^http"), "ws") // https -> wss, http -> ws
 
 android {
     namespace = "com.dogo.klotinecommercemvvm"
@@ -23,6 +38,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // debug y release usan el mismo backend (BuildConfig.API_URL / BuildConfig.WS_URL)
+        buildConfigField("String", "API_URL", "\"$backendUrl\"")
+        buildConfigField("String", "WS_URL", "\"$backendWsUrl\"")
+        // HTTP sin cifrar solo se permite si se configuró un backend local http://
+        manifestPlaceholders["usesCleartextTraffic"] = backendUrl.startsWith("http://").toString()
     }
 
     buildTypes {
@@ -46,63 +67,13 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     kotlinOptions {
         jvmTarget = "11"
     }
 
 }
-// La app usa http://127.0.0.1:3000/ (Config.BASE_URL). Esta tarea crea el túnel "adb reverse" en cada
-// emulador o celular conectado, para que ese puerto llegue a la API que corre en la PC.
-abstract class AdbReverseTask : DefaultTask() {
-    @get:Internal
-    abstract val adb: RegularFileProperty
-
-    @get:Inject
-    abstract val execOps: ExecOperations
-
-    @TaskAction
-    fun createTunnels() {
-        val adbPath = adb.get().asFile.absolutePath
-        val output = ByteArrayOutputStream()
-        execOps.exec {
-            commandLine(adbPath, "devices")
-            standardOutput = output
-            isIgnoreExitValue = true
-        }
-
-        val devices = output.toString().lines()
-            .map { it.trim().split(Regex("\\s+")) }
-            .filter { it.size == 2 && it[1] == "device" }
-            .map { it[0] }
-
-        if (devices.isEmpty()) {
-            logger.warn("adbReverse: no hay dispositivos conectados; vuelve a dar Run cuando el emulador o celular esté listo.")
-        }
-
-        devices.forEach { serial ->
-            val result = execOps.exec {
-                commandLine(adbPath, "-s", serial, "reverse", "tcp:3000", "tcp:3000")
-                isIgnoreExitValue = true
-            }
-            if (result.exitValue == 0) {
-                logger.lifecycle("adbReverse: túnel del puerto 3000 listo en $serial")
-            } else {
-                logger.warn("adbReverse: no se pudo crear el túnel en $serial")
-            }
-        }
-    }
-}
-
-val adbReverse = tasks.register<AdbReverseTask>("adbReverse") {
-    adb.set(androidComponents.sdkComponents.adb)
-}
-
-// Android Studio ejecuta assembleDebug al dar Run; installDebug se usa desde la terminal.
-tasks.matching { it.name == "assembleDebug" || it.name == "installDebug" }.configureEach {
-    finalizedBy(adbReverse)
-}
-
 configurations.all {
     resolutionStrategy {
         force("org.jetbrains.kotlin:kotlin-stdlib:2.1.21")
@@ -140,6 +111,18 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.9.3")
+
+
+    //implementar pasarela de pago
+    implementation("androidx.browser:browser:1.8.0")
+
+    // QR de recogida en tienda: generar (cliente) y escanear (admin)
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation("com.google.zxing:core:3.5.3")
+
+    // notificaciones push: la BoM 33.x es compatible con Kotlin 2.1
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-messaging")
 
     //moshi
     implementation("com.squareup.moshi:moshi-kotlin:1.14.0")

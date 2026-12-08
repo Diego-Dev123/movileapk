@@ -1,5 +1,8 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.trash
 
+import com.dogo.klotinecommercemvvm.presentation.components.AppIcons
+import com.dogo.klotinecommercemvvm.presentation.components.Tone
+import com.dogo.klotinecommercemvvm.presentation.components.NeuDialog
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -77,37 +80,31 @@ fun AdminTrashScreen(vm: AdminTrashViewModel = hiltViewModel()) {
     }
 
     productToRestore?.let { product ->
-        AlertDialog(
-            onDismissRequest = { productToRestore = null },
-            title = { Text("Restaurar producto") },
-            text = { Text("¿Deseas restaurar \"${product.name}\"? Volverá a estar disponible en el catálogo.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.restoreProduct(product)
-                    productToRestore = null
-                }) { Text("Restaurar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { productToRestore = null }) { Text("Cancelar") }
+        NeuDialog(
+            onDismiss = { productToRestore = null },
+            title = "Restaurar producto",
+            message = "¿Deseas restaurar \"${product.name}\"? Volverá a estar disponible en el catálogo.",
+            icon = AppIcons.Replay,
+            tone = Tone.Success,
+            confirmText = "Restaurar",
+            onConfirm = {
+                vm.restoreProduct(product)
+                productToRestore = null
             }
         )
     }
 
     categoryToRestore?.let { category ->
-        AlertDialog(
-            onDismissRequest = { categoryToRestore = null },
-            title = { Text("Restaurar categoría") },
-            text = {
-                Text("¿Deseas restaurar \"${category.name}\"? Sus productos que no fueron eliminados individualmente volverán a estar disponibles.")
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    vm.restoreCategory(category)
-                    categoryToRestore = null
-                }) { Text("Restaurar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { categoryToRestore = null }) { Text("Cancelar") }
+        NeuDialog(
+            onDismiss = { categoryToRestore = null },
+            title = "Restaurar categoría",
+            message = "¿Deseas restaurar \"${category.name}\"? Sus productos que no fueron eliminados individualmente volverán a estar disponibles.",
+            icon = AppIcons.Replay,
+            tone = Tone.Success,
+            confirmText = "Restaurar",
+            onConfirm = {
+                vm.restoreCategory(category)
+                categoryToRestore = null
             }
         )
     }

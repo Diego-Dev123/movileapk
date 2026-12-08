@@ -12,4 +12,5 @@ interface ShoppingBagLocalDataSource {
     suspend fun findById(id: String): ShoppingBagEntity?
     suspend fun update(id: String, quantity: Int)
     suspend fun delete(id: String)
+    suspend fun deleteAll()
 }

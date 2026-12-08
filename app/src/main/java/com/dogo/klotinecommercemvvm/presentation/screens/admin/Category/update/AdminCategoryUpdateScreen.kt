@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.update
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.util.Log
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -10,7 +11,6 @@ import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.create.c
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.create.components.CreateCategory
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.update.components.AdminCategoryUpdateContent
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.update.components.UpdateCategory
-import com.dogo.klotinecommercemvvm.ui.theme.Gris200
 
 
 @Composable
@@ -25,12 +25,12 @@ fun AdminCategoryUpdateScreen(
     Scaffold(
         topBar = {
             DefaultTopBar(
-                title = "Actualizar Categoria",
+                title = "Editar categoría",
                 upAvailable = true,
                 navController = navController
             )
         },
-        containerColor = Gris200
+        containerColor = AppTheme.colors.screen
     ) { paddingValues ->
         AdminCategoryUpdateContent(paddingValues = paddingValues, vm = vm)
     }

@@ -1,5 +1,10 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components
 
+import com.dogo.klotinecommercemvvm.presentation.components.AppIcons
+import com.dogo.klotinecommercemvvm.presentation.components.ButtonSize
+import com.dogo.klotinecommercemvvm.presentation.components.ButtonVariant
+import com.dogo.klotinecommercemvvm.presentation.components.NeuButton
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -50,11 +55,6 @@ import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.domain.model.GeoPoint
 import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components.map.MapCameraController
 import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components.map.MapLibreView
-import com.dogo.klotinecommercemvvm.ui.theme.BeigeContainer
-import com.dogo.klotinecommercemvvm.ui.theme.BeigeOutline
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.WarmGray
-import com.dogo.klotinecommercemvvm.ui.theme.WarmGrayOutline
 
 // Mapa con marcador fijo en el centro: el usuario arrastra el mapa (o lo toca) y el punto bajo el marcador
 // es la ubicación de la dirección. Los controles se dibujan encima del mapa para no ocupar espacio del formulario.
@@ -87,7 +87,7 @@ fun AddressMap(
     BoxWithConstraints(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(BeigeContainer)
+            .background(AppTheme.colors.sunken)
             // avisa cuando hay un dedo sobre el mapa para que el formulario no le robe el gesto al desplazarse
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -127,10 +127,10 @@ fun AddressMap(
                 Text(
                     text = "No se pudo cargar el mapa",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = WarmGray,
+                    color = AppTheme.colors.textSecondary,
                     textAlign = TextAlign.Center
                 )
-                TextButton(onClick = onRetry) { Text("Reintentar", color = Blue_800) }
+                NeuButton("Reintentar", onRetry, variant = ButtonVariant.Secondary, size = ButtonSize.Small, icon = AppIcons.Replay)
             }
         } else {
             // sombra del punto exacto y marcador; la punta del ícono queda sobre el centro del mapa
@@ -139,7 +139,7 @@ fun AddressMap(
                     .align(Alignment.Center)
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.25f))
+                    .background(AppTheme.colors.scrim)
             )
             Icon(
                 modifier = Modifier
@@ -148,7 +148,7 @@ fun AddressMap(
                     .size(PIN_SIZE),
                 imageVector = Icons.Default.LocationOn,
                 contentDescription = "Marcador de la dirección",
-                tint = if (confirmed) Blue_800 else WarmGrayOutline
+                tint = if (confirmed) AppTheme.colors.primary else AppTheme.colors.textTertiary
             )
         }
 
@@ -171,16 +171,16 @@ fun AddressMap(
             if (showZoomControls) {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = Color.White,
-                    shadowElevation = 3.dp
+                    color = AppTheme.colors.elevated,
+                    shadowElevation = 2.dp
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         IconButton(enabled = mapReady, onClick = { controller.zoomIn(ZOOM_ANIMATION_MS) }) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = "Acercar", tint = Blue_800)
+                            Icon(imageVector = Icons.Default.Add, contentDescription = "Acercar", tint = AppTheme.colors.primary)
                         }
-                        HorizontalDivider(modifier = Modifier.width(24.dp), color = BeigeOutline)
+                        HorizontalDivider(modifier = Modifier.width(24.dp), color = AppTheme.colors.border)
                         IconButton(enabled = mapReady, onClick = { controller.zoomOut(ZOOM_ANIMATION_MS) }) {
-                            Icon(painter = painterResource(R.drawable.ic_remove), contentDescription = "Alejar", tint = Blue_800)
+                            Icon(painter = painterResource(R.drawable.ic_remove), contentDescription = "Alejar", tint = AppTheme.colors.primary)
                         }
                     }
                 }
@@ -206,7 +206,7 @@ fun AddressMap(
 // Atribuciones obligatorias del mapa base (plan gratuito de Geoapify, OpenMapTiles y OpenStreetMap)
 @Composable
 private fun MapAttribution(modifier: Modifier) {
-    val linkStyle = TextLinkStyles(style = SpanStyle(color = WarmGray))
+    val linkStyle = TextLinkStyles(style = SpanStyle(color = AppTheme.colors.textSecondary))
     val text = buildAnnotatedString {
         withLink(LinkAnnotation.Url("https://www.geoapify.com/", linkStyle)) { append("Powered by Geoapify") }
         append(" | ")
@@ -217,12 +217,12 @@ private fun MapAttribution(modifier: Modifier) {
     }
     Text(
         modifier = modifier
-            .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(4.dp))
+            .background(AppTheme.colors.card.copy(alpha = 0.75f), RoundedCornerShape(4.dp))
             .padding(horizontal = 4.dp, vertical = 1.dp),
         text = text,
         fontSize = 9.sp,
         lineHeight = 11.sp,
-        color = WarmGray
+        color = AppTheme.colors.textSecondary
     )
 }
 
@@ -237,8 +237,8 @@ private fun MapControlButton(
     Surface(
         modifier = modifier.size(40.dp),
         shape = CircleShape,
-        color = Color.White,
-        shadowElevation = 3.dp,
+        color = AppTheme.colors.elevated,
+        shadowElevation = 2.dp,
         enabled = !loading,
         onClick = onClick
     ) {
@@ -247,14 +247,14 @@ private fun MapControlButton(
                 CircularProgressIndicator(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
-                    color = Blue_800
+                    color = AppTheme.colors.primary
                 )
             } else {
                 Icon(
                     modifier = Modifier.size(22.dp),
                     painter = painter,
                     contentDescription = contentDescription,
-                    tint = Blue_800
+                    tint = AppTheme.colors.primary
                 )
             }
         }

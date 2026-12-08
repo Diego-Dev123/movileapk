@@ -9,4 +9,9 @@
         name="mi_image"
         path="images/" />
 
+    <!-- comprobantes PDF para compartir -->
+    <cache-path
+        name="receipts"
+        path="receipts/" />
+
 </paths>

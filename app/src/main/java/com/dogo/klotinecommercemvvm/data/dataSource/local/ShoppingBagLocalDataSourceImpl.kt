@@ -16,4 +16,6 @@ class ShoppingBagLocalDataSourceImpl(private val shoppingBagDao: ShoppingBagDao)
     override suspend fun update(id: String, quantity: Int) = shoppingBagDao.update(id, quantity)
 
     override suspend fun delete(id: String) = shoppingBagDao.delete(id)
+
+    override suspend fun deleteAll() = shoppingBagDao.deleteAll()
 }

@@ -1,7 +1,28 @@
 package com.dogo.klotinecommercemvvm.core
 
 
+/** Tamaño pedido al backend: miniaturas WebP de /thumbs para listados y detalle, o el archivo original. */
+enum class ImageVariant(internal val segment: String?) {
+    Small("sm"),    // lado mayor 200 px: avatares, chat, filas pequeñas
+    Medium("md"),   // 480 px: tarjetas de listados
+    Large("lg"),    // 1080 px: pantallas de detalle
+    Original(null)
+}
+
 object ImageUrl {
+
+    /**
+     * URL de la variante pedida. Solo cambia las imágenes servidas por nuestro backend en /uploads;
+     * cualquier otra (CDN, archivo local, content://) se devuelve normalizada tal cual.
+     */
+    fun variant(url: String?, variant: ImageVariant, baseUrl: String = Config.BASE_URL): String? {
+        val normalized = normalize(url, baseUrl) ?: return url
+        val segment = variant.segment ?: return normalized
+        val origin = baseUrl.trimEnd('/')
+        val uploads = "$origin/uploads/"
+        if (!normalized.startsWith(uploads)) return normalized
+        return "$origin/thumbs/$segment/" + normalized.removePrefix(uploads)
+    }
 
     private val MULTIPLE_SLASHES = Regex("/{2,}")
     private val IPV4 = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""")

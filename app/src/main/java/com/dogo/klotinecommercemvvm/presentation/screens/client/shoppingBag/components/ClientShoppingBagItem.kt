@@ -1,5 +1,10 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.shoppingBag.components
 
+import com.dogo.klotinecommercemvvm.presentation.components.NeuStepper
+import androidx.compose.foundation.layout.PaddingValues
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import com.dogo.klotinecommercemvvm.ui.theme.neu
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,21 +38,17 @@ import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.presentation.components.DeleteActionButton
 import com.dogo.klotinecommercemvvm.presentation.screens.client.shoppingBag.ClientShoppingBagViewModel
 import com.dogo.klotinecommercemvvm.presentation.util.formatPrice
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 
 @Composable
 fun ClientShoppingBagItem(shoppingBagProduct: ShoppingBagProduct, vm: ClientShoppingBagViewModel = hiltViewModel()) {
 
-    //la misma tarjeta (color, esquinas y sombra) que las de categorías y productos (ItemCard)
-    Card(
-        modifier = Modifier
+    NeuCard(
+            modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-    ) {
+            .padding(horizontal = 20.dp, vertical = 7.dp),
+            shape = com.dogo.klotinecommercemvvm.ui.theme.Radius.lg,
+            contentPadding = PaddingValues(0.dp)
+        ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -76,14 +77,14 @@ fun ClientShoppingBagItem(shoppingBagProduct: ShoppingBagProduct, vm: ClientShop
                             text = shoppingBagProduct.name,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp,
-                            color = Color(0xFF1A1A2E),
+                            color = AppTheme.colors.textPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             modifier = Modifier.padding(top = 2.dp),
                             text = "${formatPrice(shoppingBagProduct.price)} c/u",
-                            color = Color(0xFF6B7280),
+                            color = AppTheme.colors.textSecondary,
                             fontSize = 12.sp
                         )
                     }
@@ -108,7 +109,7 @@ fun ClientShoppingBagItem(shoppingBagProduct: ShoppingBagProduct, vm: ClientShop
                             .padding(start = 8.dp),
                         text = formatPrice(shoppingBagProduct.price * shoppingBagProduct.quantity),
                         textAlign = TextAlign.End,
-                        color = Blue_800,
+                        color = AppTheme.colors.primary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
@@ -120,42 +121,8 @@ fun ClientShoppingBagItem(shoppingBagProduct: ShoppingBagProduct, vm: ClientShop
     }
 }
 
-// - # +
+// cantidad con el stepper compartido; el mínimo es 1 (para quitar está la papelera)
 @Composable
 private fun QuantityStepper(quantity: Int, onSubtract: () -> Unit, onAdd: () -> Unit) {
-    Row(
-        //los textos son blancos: necesitan un fondo oscuro para verse
-        modifier = Modifier
-            .width(100.dp)
-            .height(36.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(grisOscuro),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable { onSubtract() }
-                .padding(horizontal = 12.dp),
-            text = "-",
-            fontSize = 24.sp,
-            color = Color.White
-        )
-        Text(
-            text = quantity.toString(),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
-        Text(
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable { onAdd() }
-                .padding(horizontal = 12.dp),
-            text = "+",
-            fontSize = 24.sp,
-            color = Color.White
-        )
-    }
+    NeuStepper(value = quantity, onChange = { if (it > quantity) onAdd() else if (it < quantity) onSubtract() })
 }

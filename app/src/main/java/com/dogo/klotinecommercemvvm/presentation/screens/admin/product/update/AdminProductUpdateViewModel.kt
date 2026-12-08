@@ -1,5 +1,9 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.product.update
 
+import com.dogo.klotinecommercemvvm.domain.model.LaunchConfig
+import com.dogo.klotinecommercemvvm.domain.useCase.postsale.PostSaleUseCases
+import com.dogo.klotinecommercemvvm.presentation.util.parseServerDate
+import com.dogo.klotinecommercemvvm.presentation.util.toServerDate
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +32,8 @@ import javax.inject.Inject
 class AdminProductUpdateViewModel @Inject constructor(
     @ApplicationContext val context: Context,
     private val savedStateHandle: SavedStateHandle,
-    private val productsUseCase: ProductsUseCase
+    private val productsUseCase: ProductsUseCase,
+    private val postSale: PostSaleUseCases
 ): ViewModel() {
 
 
@@ -54,7 +59,56 @@ class AdminProductUpdateViewModel @Inject constructor(
             image1 = product.image1?:"",
             image2 = product.image2?:"",
             price = product.price,
+            cost = product.costPrice?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() } ?: "",
+            taxRate = product.taxRate,
             idCategory = product.idCategory)
+    }
+
+    // ---------- lanzamiento programado y preventa ----------
+    var launchAt by mutableStateOf(parseServerDate(product.launchAt))
+    var presaleStart by mutableStateOf(parseServerDate(product.presaleStartAt))
+    var presaleEnd by mutableStateOf(parseServerDate(product.presaleEndAt))
+    var presaleShips by mutableStateOf(parseServerDate(product.presaleShipsAt))
+    var presalePrice by mutableStateOf(product.presalePrice?.toLong()?.toString().orEmpty())
+    var presaleLimit by mutableStateOf(product.presaleLimit?.toString().orEmpty())
+    var launchSaving by mutableStateOf(false)
+        private set
+    var showLaunch by mutableStateOf(false)
+    var launchMessage by mutableStateOf<Pair<String, Boolean>?>(null)
+
+    val launchError: String?
+        get() {
+            val presale = presaleStart != null || presaleEnd != null || presalePrice.isNotBlank() || presaleLimit.isNotBlank()
+            return when {
+                presale && (presaleStart == null || presaleEnd == null) -> "La preventa necesita fecha de inicio y de fin"
+                presale && presaleEnd!! <= presaleStart!! -> "La preventa debe terminar después de empezar"
+                presale && (presalePrice.toDoubleOrNull() ?: 0.0) <= 0.0 -> "Indica el precio de preventa"
+                presale && (presaleLimit.toIntOrNull() ?: 0) <= 0 -> "Indica cuántas unidades vendes en preventa"
+                presale && launchAt != null && presaleEnd!! > launchAt!! -> "La preventa debe terminar antes del lanzamiento"
+                else -> null
+            }
+        }
+
+    fun saveLaunch() = viewModelScope.launch {
+        if (launchSaving || launchError != null) return@launch
+        launchSaving = true
+        val config = LaunchConfig(
+            launchAt = launchAt?.let(::toServerDate),
+            presaleStartAt = presaleStart?.let(::toServerDate),
+            presaleEndAt = presaleEnd?.let(::toServerDate),
+            presalePrice = presalePrice.toDoubleOrNull(),
+            presaleLimit = presaleLimit.toIntOrNull(),
+            presaleShipsAt = presaleShips?.let(::toServerDate)
+        )
+        launchMessage = when (val r = postSale.configureLaunch(product.id.orEmpty(), config)) {
+            is Resource.Success -> {
+                showLaunch = false
+                "Lanzamiento guardado" to false
+            }
+            is Resource.Failure -> r.message to true
+            Resource.Loading -> null
+        }
+        launchSaving = false
     }
 
     //upd
@@ -149,7 +203,9 @@ class AdminProductUpdateViewModel @Inject constructor(
         state = state.copy(description = input)
     }
     fun onPriceInput(input: String){
-        state = state.copy(price = input.toDouble())
+        state = state.copy(price = input.toDoubleOrNull() ?: 0.0)
     }
+    fun onCostInput(input: String) { state = state.copy(cost = input) }
+    fun onTaxRate(rate: Double?) { state = state.copy(taxRate = rate) }
 
 }

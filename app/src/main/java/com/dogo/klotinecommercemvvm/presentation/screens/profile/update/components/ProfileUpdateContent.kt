@@ -1,5 +1,7 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.profile.update.components
 
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.app.Activity
 import android.content.Intent
 import android.util.Log
@@ -125,16 +127,14 @@ fun ProfileUpdateContent(paddingValues: PaddingValues, vm: ProfileUpdateViewMode
 
             Spacer(modifier = Modifier.weight(1f))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(
+            NeuCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(
                     topEnd = 40.dp,
                     topStart = 40.dp,
                 ),
-                colors = CardDefaults.cardColors(
-                        containerColor = Color.White.copy(alpha = 0.7f)
-                )
-            ) {
+            contentPadding = PaddingValues(0.dp)
+        ) {
                 Column(
                     modifier = Modifier.padding(20.dp)
                 ) {
@@ -142,7 +142,7 @@ fun ProfileUpdateContent(paddingValues: PaddingValues, vm: ProfileUpdateViewMode
                         modifier = Modifier.padding(top = 5.dp),
                         text = "ACTUALIZA TU INFORMACION",
                         fontWeight = FontWeight.Bold,
-                        color = Color.Black,
+                        color = AppTheme.colors.textPrimary,
                         fontSize = 15.sp
                     )
                     Spacer(modifier = Modifier.height(15.dp))

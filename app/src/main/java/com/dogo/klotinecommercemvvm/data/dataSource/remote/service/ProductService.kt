@@ -1,6 +1,7 @@
 package com.dogo.klotinecommercemvvm.data.dataSource.remote.service
 
 
+import retrofit2.http.PartMap
 import com.dogo.klotinecommercemvvm.domain.model.Category
 import com.dogo.klotinecommercemvvm.domain.model.Product
 import com.dogo.klotinecommercemvvm.domain.model.TrashedProduct
@@ -37,6 +38,7 @@ interface ProductService {
         @Part("description") description: RequestBody,
         @Part("id_category") idCategory: RequestBody,
         @Part("price") price: RequestBody,
+        @PartMap extras: Map<String, @JvmSuppressWildcards RequestBody> = emptyMap(),
     ): Response<Product>
 
 
@@ -49,7 +51,8 @@ interface ProductService {
         @Part("name") name: RequestBody,
         @Part("description") description: RequestBody,
         @Part("id_category") idCategory: RequestBody,
-        @Part("price") price: RequestBody
+        @Part("price") price: RequestBody,
+        @PartMap extras: Map<String, @JvmSuppressWildcards RequestBody> = emptyMap()
     ): Response<Product>
 
 
@@ -72,7 +75,8 @@ interface ProductService {
         @Part("description") description: RequestBody,
         @Part("categoryId") idCategory: RequestBody,
         @Part("price") price: RequestBody,
-        @Part("imageToUpdate") imageToUpdate: Array<RequestBody?>
+        @Part("imageToUpdate") imageToUpdate: Array<RequestBody?>,
+        @PartMap extras: Map<String, @JvmSuppressWildcards RequestBody> = emptyMap()
     ): Response<Product>
 
 

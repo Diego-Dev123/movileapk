@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.form
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -28,9 +29,11 @@ import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.com
 
 // clave con la que la lista de direcciones sabe que debe recargarse al volver
 const val ADDRESS_SAVED_KEY = "address_saved"
+const val PICKED_LOCATION_KEY = "picked_location"
 
 @Composable
-fun ClientAddressFormScreen(navController: NavHostController, vm: ClientAddressFormViewModel = hiltViewModel()) {
+fun ClientAddressFormScreen(navController: NavHostController, pickOnly: Boolean = false, vm: ClientAddressFormViewModel = hiltViewModel()) {
+    vm.pickOnly = pickOnly
 
     var mapExpanded by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -48,7 +51,11 @@ fun ClientAddressFormScreen(navController: NavHostController, vm: ClientAddressF
     Scaffold(
         topBar = {
             DefaultTopBar(
-                title = if (vm.isEditing) "Editar dirección" else "Nueva dirección",
+                title = when {
+                    pickOnly -> "Ubicación del punto"
+                    vm.isEditing -> "Editar dirección"
+                    else -> "Nueva dirección"
+                },
                 upAvailable = true,
                 navController = navController,
                 onBack = if (mapExpanded) ({ mapExpanded = false }) else null
@@ -57,13 +64,14 @@ fun ClientAddressFormScreen(navController: NavHostController, vm: ClientAddressF
         bottomBar = {
             SaveAddressBar(
                 saving = vm.saveResponse == Resource.Loading,
+                text = if (pickOnly) "Usar esta ubicación" else null,
                 onSave = {
                     focusManager.clearFocus()
                     vm.save()
                 }
             )
         },
-        containerColor = Color.White
+        containerColor = AppTheme.colors.screen
     ) { paddingValues ->
         ClientAddressFormContent(
             paddingValues = paddingValues,
@@ -71,6 +79,14 @@ fun ClientAddressFormScreen(navController: NavHostController, vm: ClientAddressF
             mapExpanded = mapExpanded,
             onMapExpandedChange = { mapExpanded = it }
         )
+    }
+
+    // modo punto de recogida: se devuelve la ubicación elegida en lugar de guardar una dirección
+    vm.picked?.let { picked ->
+        LaunchedEffect(picked) {
+            navController.previousBackStackEntry?.savedStateHandle?.set(PICKED_LOCATION_KEY, picked.toJson())
+            navController.popBackStack()
+        }
     }
 
     SaveAddress(vm) {

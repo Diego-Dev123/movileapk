@@ -1,5 +1,7 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.create.components
 
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -61,15 +63,13 @@ fun ClientAddressCreateContent(paddingValues: PaddingValues, vm: ClientAddressCr
         )
         Spacer(modifier = Modifier.height(40.dp))
 
-        Card(
+        NeuCard(
             modifier = Modifier.fillMaxWidth().weight(1f),
             shape = RoundedCornerShape(
                 topEnd = 40.dp,
                 topStart = 40.dp,
             ),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White
-            )
+            contentPadding = PaddingValues(0.dp)
         ) {
             Column(
                 modifier = Modifier.padding(20.dp)
@@ -78,7 +78,7 @@ fun ClientAddressCreateContent(paddingValues: PaddingValues, vm: ClientAddressCr
                     modifier = Modifier.padding(top = 5.dp),
                     text = "Nueva dirección",
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black,
+                    color = AppTheme.colors.textPrimary,
                     fontSize = 15.sp
                 )
                 Spacer(modifier = Modifier.height(15.dp))

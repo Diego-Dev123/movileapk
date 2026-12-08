@@ -14,6 +14,14 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
+import coil3.intercept.Interceptor
+import coil3.request.ImageResult
+import com.dogo.klotinecommercemvvm.core.Config
+import com.dogo.klotinecommercemvvm.data.dataSource.local.dataStore.AuthDataStore
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -36,18 +44,29 @@ object ImageModule {
     @OptIn(ExperimentalCoilApi::class)
     @Provides
     @Singleton
-    fun provideImageLoader(@ApplicationContext context: Context): ImageLoader {
+    fun provideImageLoader(@ApplicationContext context: Context, authDataStore: AuthDataStore): ImageLoader {
         val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
         val httpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
             //todas las imágenes salen del mismo host; el límite por defecto (5) serializa las listas
             .dispatcher(Dispatcher().apply { maxRequestsPerHost = 8 })
+            // imágenes privadas (chat, devoluciones): el backend exige el JWT; nunca se envía a otros hosts
+            .addInterceptor { chain ->
+                val request = chain.request()
+                if (!isPrivateImage(request.url)) return@addInterceptor chain.proceed(request)
+                val token = runBlocking { authDataStore.getData().first().token }
+                chain.proceed(
+                    if (token.isNullOrBlank()) request
+                    else request.newBuilder().header("Authorization", token).build()
+                )
+            }
             .build()
 
         return ImageLoader.Builder(context)
             .components {
+                add(UserScopedPrivateCache(authDataStore))
                 add(
                     OkHttpNetworkFetcherFactory(
                         callFactory = { httpClient },
@@ -68,6 +87,28 @@ object ImageModule {
             }
             .apply { if (debuggable) eventListener(ImageLogListener) }
             .build()
+    }
+
+    private val backendHost: String by lazy { Config.BASE_URL.toHttpUrl().host }
+    private val PRIVATE_PATH = Regex("^/(uploads|thumbs/[a-z]+)/(support|returns)/")
+
+    private fun isPrivateImage(url: HttpUrl): Boolean =
+        url.host == backendHost && PRIVATE_PATH.containsMatchIn(url.encodedPath)
+
+    /**
+     * Las imágenes privadas se guardan en caché (memoria y disco) con una clave que incluye el usuario:
+     * otra cuenta en el mismo celular no puede leer la caché privada de la anterior.
+     */
+    private class UserScopedPrivateCache(private val authDataStore: AuthDataStore) : Interceptor {
+        override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
+            val request = chain.request
+            val url = (request.data as? String)?.let { runCatching { it.toHttpUrl() }.getOrNull() }
+            if (url == null || !isPrivateImage(url)) return chain.proceed()
+            val userId = authDataStore.getData().first().user?.id ?: 0L
+            val key = "u$userId:$url"
+            val scoped = request.newBuilder().memoryCacheKey(key).diskCacheKey(key).build()
+            return chain.withRequest(scoped).proceed()
+        }
     }
 
     private object ImageLogListener : EventListener() {

@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.list
 
+import com.dogo.klotinecommercemvvm.presentation.components.NeuFab
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -26,19 +27,9 @@ fun AdminCategoryListScreen(
 ) {
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
-                modifier = Modifier.padding(bottom = 80.dp),
-                containerColor = Blue_800,
-                contentColor = Color.White,
-                onClick = {
+            NeuFab(Icons.Default.Add, "Agregar categoría", onClick = {
                     navController.navigate(route = Graph.ADMIN_CATEGORY)
-                }
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Add"
-                )
-            }
+                }, modifier = Modifier.padding(bottom = 80.dp))
         }
     ) { paddingValues ->
         GetCategories(

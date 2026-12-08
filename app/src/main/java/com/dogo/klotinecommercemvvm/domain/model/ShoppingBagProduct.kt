@@ -13,6 +13,8 @@ data class ShoppingBagProduct(
     @SerializedName("image1")val image1: String,
     @SerializedName("id_category")val idCategory: String,
     @SerializedName("quantity")var quantity: Int,
+    // stock que queda (lo manda el backend al leer el carrito); null = sin control
+    @SerializedName("available") val available: Int? = null,
 
 ): Serializable {
     fun toJson(): String = Gson().toJson(

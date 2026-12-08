@@ -52,8 +52,8 @@ object MapLibreSetup {
     private fun mapHttpClient(dataStore: AuthDataStore): OkHttpClient {
         val backendHost = Config.BASE_URL.toHttpUrl().host
         return OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val request = chain.request()
                 if (request.url.host != backendHost) return@addInterceptor chain.proceed(request)
