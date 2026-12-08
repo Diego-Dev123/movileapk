@@ -4,5 +4,6 @@ data class ShoppingBagUseCase(
     val add: AddUseCase,
     val delete: DeleteUseCase,
     val findAll: FindAllShoppingBagUseCase,
-    val findById: FindByIdShoppingBagUseCase
+    val findById: FindByIdShoppingBagUseCase,
+    val clear: ClearShoppingBagUseCase
     )

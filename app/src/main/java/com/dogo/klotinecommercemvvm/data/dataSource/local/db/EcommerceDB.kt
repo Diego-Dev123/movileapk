@@ -14,8 +14,9 @@ import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.ProductEntity
 import com.dogo.klotinecommercemvvm.data.dataSource.local.entity.ShoppingBagEntity
 
 @Database(
-    entities = [CategoryEntity::class, ProductEntity::class, ShoppingBagEntity::class, AddressEntity::class],
-    version = 4,
+    entities = [CategoryEntity::class, ProductEntity::class, ShoppingBagEntity::class, AddressEntity::class,
+        com.dogo.klotinecommercemvvm.data.dataSource.local.entity.RecentViewEntity::class],
+    version = 8,
     exportSchema = false
 )
 abstract class EcommerceDB: RoomDatabase(){
@@ -26,7 +27,48 @@ abstract class EcommerceDB: RoomDatabase(){
 
     abstract fun addressDao(): AddressDao
 
+    abstract fun recentViewsDao(): com.dogo.klotinecommercemvvm.data.dataSource.local.dao.RecentViewsDao
+
     companion object {
+        // 7 -> 8: precio con IVA calculado por el backend (el precio guardado es sin IVA)
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `products` ADD COLUMN `price_with_tax` REAL")
+                db.execSQL("ALTER TABLE `products` ADD COLUMN `applied_tax_rate` REAL")
+                // carrito y direcciones ahora viven en el backend: se borran las copias viejas del teléfono
+                db.execSQL("DELETE FROM `shopping_bag`")
+                db.execSQL("DELETE FROM `address`")
+            }
+        }
+
+        // 6 -> 7: lanzamientos y preventa del producto (columnas nuevas)
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf("`phase` TEXT", "`effective_price` REAL", "`launch_at` TEXT", "`presale_start_at` TEXT",
+                    "`presale_end_at` TEXT", "`presale_left` INTEGER").forEach {
+                    db.execSQL("ALTER TABLE `products` ADD COLUMN $it")
+                }
+            }
+        }
+
+        // 5 -> 6: historial de productos vistos (tabla nueva)
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `recent_views` (`product_id` TEXT NOT NULL, `product_json` TEXT NOT NULL, " +
+                        "`viewed_at` INTEGER NOT NULL, PRIMARY KEY(`product_id`))"
+                )
+            }
+        }
+
+        // 4 -> 5: stock visible del producto (columnas nuevas, nada se borra)
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `products` ADD COLUMN `available` INTEGER")
+                db.execSQL("ALTER TABLE `products` ADD COLUMN `stock_status` TEXT")
+            }
+        }
+
         // 3 -> 4: solo se agrega la tabla de direcciones. Sin esta migración Room borraría toda la base
         // (fallbackToDestructiveMigration) y el carrito, que solo vive en el dispositivo, se perdería.
         // El SQL debe coincidir exactamente con AddressEntity o Room rechaza la base al abrirla.

@@ -37,7 +37,7 @@ class ProductsRemoteDataSourceImpl(private val productService: ProductService): 
         val priceData = product.price.toString().toRequestBody(conentType.toMediaTypeOrNull())
         val idCategoryData = product.idCategory.toRequestBody(conentType.toMediaTypeOrNull())
 
-        return productService.create(images, nameData, descriptionData, idCategoryData,priceData)
+        return productService.create(images, nameData, descriptionData, idCategoryData, priceData, extras(product, includeStock = true))
     }
 
     override suspend fun updateWithImage(
@@ -69,7 +69,7 @@ class ProductsRemoteDataSourceImpl(private val productService: ProductService): 
         val priceData = product.price.toString().toRequestBody(contentType.toMediaTypeOrNull())
         val idCategoryData = product.idCategory.toRequestBody(contentType.toMediaTypeOrNull())
 
-        return productService.updateWithImage(id,images, nameData, descriptionData, idCategoryData,priceData, imageToUpdate)
+        return productService.updateWithImage(id, images, nameData, descriptionData, idCategoryData, priceData, imageToUpdate, extras(product))
     }
 
 
@@ -92,7 +92,8 @@ class ProductsRemoteDataSourceImpl(private val productService: ProductService): 
             nameData,
             descriptionData,
             categoryData,
-            priceData
+            priceData,
+            extras(product)
         )
     }
 
@@ -102,4 +103,18 @@ class ProductsRemoteDataSourceImpl(private val productService: ProductService): 
     override suspend fun getTrash(): Response<List<TrashedProduct>> = productService.getTrash()
 
     override suspend fun restore(id: String): Response<Product> = productService.restore(id)
+
+    // costo e IVA siempre (vacío = sin costo / tarifa general); stock solo al crear
+    private fun extras(product: Product, includeStock: Boolean = false): Map<String, RequestBody> {
+        val type = "text/plain".toMediaTypeOrNull()
+        val map = mutableMapOf(
+            "cost_price" to (product.costPrice?.toString() ?: "").toRequestBody(type),
+            "tax_rate" to (product.taxRate?.toString() ?: "").toRequestBody(type)
+        )
+        if (includeStock) {
+            product.stock?.let { map["stock"] = it.toString().toRequestBody(type) }
+            product.lowStockThreshold?.let { map["low_stock_threshold"] = it.toString().toRequestBody(type) }
+        }
+        return map
+    }
 }

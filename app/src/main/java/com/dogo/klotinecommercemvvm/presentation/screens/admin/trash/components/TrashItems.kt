@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.trash.components
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,8 @@ import com.dogo.klotinecommercemvvm.domain.model.TrashedProduct
 import com.dogo.klotinecommercemvvm.presentation.components.ItemCard
 import com.dogo.klotinecommercemvvm.presentation.util.formatDeletedAt
 
-private val RestoreColor = Color(0xFF16A34A)
+private val RestoreColor
+    @Composable get() = AppTheme.colors.success
 
 @Composable
 fun TrashProductItem(

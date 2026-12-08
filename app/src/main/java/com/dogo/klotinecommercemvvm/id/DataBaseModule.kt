@@ -23,7 +23,7 @@ object DataBaseModule {
     @Singleton
     fun provideDataBase(app: Application): EcommerceDB =
         Room.databaseBuilder(app, EcommerceDB::class.java, "ecommerce_db")
-            .addMigrations(EcommerceDB.MIGRATION_3_4)
+            .addMigrations(EcommerceDB.MIGRATION_3_4, EcommerceDB.MIGRATION_4_5, EcommerceDB.MIGRATION_5_6, EcommerceDB.MIGRATION_6_7, EcommerceDB.MIGRATION_7_8)
             .fallbackToDestructiveMigration()
             .build()
 
@@ -43,4 +43,8 @@ object DataBaseModule {
     @Provides
     @Singleton
     fun provideAddressDao(db: EcommerceDB): AddressDao = db.addressDao()
+
+    @Provides
+    @Singleton
+    fun provideRecentViewsDao(db: EcommerceDB) = db.recentViewsDao()
 }

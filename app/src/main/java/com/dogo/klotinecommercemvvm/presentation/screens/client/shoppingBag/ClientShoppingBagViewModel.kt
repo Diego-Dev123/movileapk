@@ -7,10 +7,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dogo.klotinecommercemvvm.domain.model.ShoppingBagProduct
 import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.ShoppingBagUseCase
+import com.dogo.klotinecommercemvvm.domain.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// carrito del backend: precios con IVA de hoy y cantidades guardadas en la BD de la cuenta
 @HiltViewModel
 class ClientShoppingBagViewModel @Inject constructor(
     private val shoppingBagUseCase: ShoppingBagUseCase
@@ -22,42 +26,50 @@ class ClientShoppingBagViewModel @Inject constructor(
     var totalPrice by mutableStateOf(0.0)
         private set
 
-//    init {
-//        getShoppingBag()
-//    }
-    fun getTotal() {
-        totalPrice = 0.0
-        shoppingBag.forEach{
-            totalPrice = totalPrice + (it.price * it.quantity)
+    // primera carga desde el backend
+    var loading by mutableStateOf(true)
+        private set
+
+    // producto que se está actualizando (deshabilita sus botones)
+    var updating by mutableStateOf<String?>(null)
+        private set
+
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages = _messages.receiveAsFlow()
+
+    init {
+        viewModelScope.launch {
+            shoppingBagUseCase.findAll().collect {
+                shoppingBag = it
+                totalPrice = it.sumOf { p -> p.price * p.quantity }
+                loading = false
+            }
         }
     }
 
-    fun getShoppingBag() = viewModelScope.launch {
-        shoppingBagUseCase.findAll().collect(){
-            shoppingBag = it
-            getTotal()
+    fun addItem(product: ShoppingBagProduct) {
+        if (product.available != null && product.quantity >= product.available) {
+            viewModelScope.launch { _messages.send("Solo hay ${product.available} unidades de ${product.name}") }
+            return
         }
-
+        change(product, product.quantity + 1)
     }
 
-    fun addItem(shoppingBagProduct: ShoppingBagProduct) = viewModelScope.launch {
-        //copy(): si se modifica el mismo objeto, la lista nueva de Room parece igual y la pantalla no se actualiza
-        shoppingBagUseCase.add(shoppingBagProduct.copy(quantity = shoppingBagProduct.quantity + 1))
-        getTotal()
+    fun substracItem(product: ShoppingBagProduct) {
+        if (product.quantity > 1) change(product, product.quantity - 1)
     }
 
-    fun substracItem(shoppingBagProduct: ShoppingBagProduct) = viewModelScope.launch {
-        if (shoppingBagProduct.quantity > 1) {
-            shoppingBagUseCase.add(shoppingBagProduct.copy(quantity = shoppingBagProduct.quantity - 1))
-            getTotal()
-        }
-    }
-
-    fun deleteItem(id : String) = viewModelScope.launch {
+    fun deleteItem(id: String) = viewModelScope.launch {
+        updating = id
         shoppingBagUseCase.delete(id)
-        getTotal()
+        updating = null
     }
 
-
-
+    private fun change(product: ShoppingBagProduct, quantity: Int) = viewModelScope.launch {
+        if (updating != null) return@launch
+        updating = product.id
+        val result = shoppingBagUseCase.add(product.copy(quantity = quantity))
+        if (result is Resource.Failure) _messages.send(result.message)
+        updating = null
+    }
 }

@@ -23,7 +23,7 @@ fun ClientProductByCategoryListItem(navController: NavHostController, product: P
             image = product.image1,
             title = product.name,
             description = product.description,
-            price = product.price,
+            price = product.salePrice,
             imageOnSide = true
         )
     }

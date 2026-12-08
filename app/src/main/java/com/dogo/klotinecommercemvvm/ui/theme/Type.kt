@@ -6,29 +6,27 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
+// escala tipográfica: títulos compactos (tracking negativo) y cuerpo con interlineado cómodo
+private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double) = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.sp
+)
+
 val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+    displaySmall = style(34, 40, FontWeight.Bold, -0.6),
+    headlineLarge = style(30, 36, FontWeight.Bold, -0.5),
+    headlineMedium = style(26, 32, FontWeight.Bold, -0.4),
+    headlineSmall = style(22, 28, FontWeight.SemiBold, -0.25),
+    titleLarge = style(20, 26, FontWeight.SemiBold, -0.2),
+    titleMedium = style(17, 24, FontWeight.SemiBold, -0.1),
+    titleSmall = style(15, 20, FontWeight.SemiBold, 0.0),
+    bodyLarge = style(16, 24, FontWeight.Normal, 0.1),
+    bodyMedium = style(14, 21, FontWeight.Normal, 0.1),
+    bodySmall = style(12, 17, FontWeight.Normal, 0.2),
+    labelLarge = style(14, 20, FontWeight.SemiBold, 0.1),
+    labelMedium = style(12, 16, FontWeight.Medium, 0.3),
+    labelSmall = style(11, 14, FontWeight.Medium, 0.4)
 )

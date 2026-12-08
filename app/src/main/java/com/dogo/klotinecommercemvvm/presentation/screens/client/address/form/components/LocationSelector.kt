@@ -1,5 +1,7 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components
 
+import com.dogo.klotinecommercemvvm.presentation.components.NeuSearchField
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,11 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dogo.klotinecommercemvvm.domain.util.GeoUtils
-import com.dogo.klotinecommercemvvm.ui.theme.BeigeOutline
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.DangerRed
-import com.dogo.klotinecommercemvvm.ui.theme.WarmGray
-import com.dogo.klotinecommercemvvm.ui.theme.WarmGrayOutline
 import kotlinx.coroutines.launch
 
 // Campo compacto de selección (departamento o municipio) con el mismo aspecto de los OutlinedTextField de la app.
@@ -70,8 +67,8 @@ fun LocationSelectorField(
     onClick: () -> Unit
 ) {
     val borderColor = when {
-        errorText != null -> DangerRed
-        else -> WarmGrayOutline
+        errorText != null -> AppTheme.colors.danger
+        else -> AppTheme.colors.textTertiary
     }
     Column(modifier = modifier) {
         Surface(
@@ -84,7 +81,7 @@ fun LocationSelectorField(
                     if (errorText != null) error(errorText)
                 },
             shape = OutlinedTextFieldDefaults.shape,
-            color = Color.White,
+            color = AppTheme.colors.elevated,
             border = BorderStroke(1.dp, borderColor),
             enabled = enabled,
             onClick = onClick
@@ -97,13 +94,13 @@ fun LocationSelectorField(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (errorText != null) DangerRed else WarmGray,
+                        color = if (errorText != null) AppTheme.colors.danger else AppTheme.colors.textSecondary,
                         maxLines = 1
                     )
                     Text(
                         text = value ?: placeholder,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = if (value != null) Color.Black else WarmGrayOutline,
+                        color = if (value != null) AppTheme.colors.textPrimary else AppTheme.colors.textTertiary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -111,7 +108,7 @@ fun LocationSelectorField(
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = null,
-                    tint = Blue_800
+                    tint = AppTheme.colors.primary
                 )
             }
         }
@@ -120,7 +117,7 @@ fun LocationSelectorField(
                 modifier = Modifier.padding(start = 12.dp, top = 2.dp),
                 text = errorText,
                 style = MaterialTheme.typography.bodySmall,
-                color = DangerRed,
+                color = AppTheme.colors.danger,
                 maxLines = 2
             )
         }
@@ -158,7 +155,7 @@ fun <T> SearchableSelectionSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color.White
+        containerColor = AppTheme.colors.card
     ) {
         Column(
             modifier = Modifier
@@ -171,29 +168,10 @@ fun <T> SearchableSelectionSheet(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                color = AppTheme.colors.textPrimary
             )
             Spacer(modifier = Modifier.size(8.dp))
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = query,
-                onValueChange = { query = it.take(60) },
-                placeholder = { Text("Buscar") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Blue_800) },
-                trailingIcon = if (query.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Borrar búsqueda", tint = WarmGray)
-                        }
-                    }
-                } else null,
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black,
-                    cursorColor = Blue_800
-                )
-            )
+            NeuSearchField(query, { query = it.take(60) }, Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.size(8.dp))
 
             if (filtered.isEmpty()) {
@@ -201,7 +179,7 @@ fun <T> SearchableSelectionSheet(
                     modifier = Modifier.padding(vertical = 16.dp),
                     text = "Sin resultados para \"$query\"",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = WarmGray
+                    color = AppTheme.colors.textSecondary
                 )
             }
 
@@ -220,7 +198,7 @@ fun <T> SearchableSelectionSheet(
                             modifier = Modifier.weight(1f),
                             text = itemLabel(item),
                             style = MaterialTheme.typography.bodyLarge,
-                            color = if (selected) Blue_800 else Color.Black,
+                            color = if (selected) AppTheme.colors.primary else AppTheme.colors.textPrimary,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                         )
                         if (selected) {
@@ -228,11 +206,11 @@ fun <T> SearchableSelectionSheet(
                             Icon(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = "Seleccionado",
-                                tint = Blue_800
+                                tint = AppTheme.colors.primary
                             )
                         }
                     }
-                    HorizontalDivider(color = BeigeOutline)
+                    HorizontalDivider(color = AppTheme.colors.border)
                 }
             }
         }

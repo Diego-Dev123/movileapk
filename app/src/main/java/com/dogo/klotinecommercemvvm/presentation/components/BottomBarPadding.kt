@@ -8,9 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-//altura de NavigationBar según Material 3
-private val NavigationBarHeight = 80.dp
-
+// barra inferior flotante: 66 dp + 8 dp arriba y abajo
+private val NavigationBarHeight = 82.dp
 
 @Composable
 fun bottomBarContentPadding(extra: Dp = 12.dp): PaddingValues {

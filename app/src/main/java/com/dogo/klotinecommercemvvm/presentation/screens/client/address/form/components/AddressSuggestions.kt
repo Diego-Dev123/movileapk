@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -29,9 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dogo.klotinecommercemvvm.domain.model.GeoPlace
-import com.dogo.klotinecommercemvvm.ui.theme.BeigeOutline
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.WarmGray
 
 // Desplegable de sugerencias: se dibuja encima del mapa, así que el formulario no se mueve al aparecer.
 @Composable
@@ -43,9 +41,9 @@ fun AddressSuggestions(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, BeigeOutline),
-        shadowElevation = 6.dp
+        color = AppTheme.colors.elevated,
+        border = BorderStroke(1.dp, AppTheme.colors.border),
+        shadowElevation = 2.dp
     ) {
         Column {
             // weight(fill = false): la lista cede espacio a la atribución cuando el alto disponible es poco
@@ -62,7 +60,7 @@ fun AddressSuggestions(
                             modifier = Modifier.size(20.dp),
                             imageVector = Icons.Default.Place,
                             contentDescription = null,
-                            tint = Blue_800
+                            tint = AppTheme.colors.primary
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
@@ -70,7 +68,7 @@ fun AddressSuggestions(
                                 text = suggestion.label,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.Black,
+                                color = AppTheme.colors.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -79,14 +77,14 @@ fun AddressSuggestions(
                                 Text(
                                     text = detail,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = WarmGray,
+                                    color = AppTheme.colors.textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                     }
-                    if (index < suggestions.lastIndex) HorizontalDivider(color = BeigeOutline)
+                    if (index < suggestions.lastIndex) HorizontalDivider(color = AppTheme.colors.border)
                 }
             }
             // los resultados vienen de datos de OpenStreetMap a través de Geoapify: ambos exigen atribución
@@ -96,7 +94,7 @@ fun AddressSuggestions(
                     .padding(horizontal = 12.dp, vertical = 4.dp),
                 text = "Powered by Geoapify · © OpenStreetMap",
                 style = MaterialTheme.typography.labelSmall,
-                color = WarmGray,
+                color = AppTheme.colors.textSecondary,
                 textAlign = TextAlign.End
             )
         }

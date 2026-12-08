@@ -8,7 +8,7 @@ import com.dogo.klotinecommercemvvm.presentation.screens.profile.info.components
 
 @Composable
 fun ProfileScreen(navContoller: NavHostController){
-    Scaffold() {paddingValues ->
+    Scaffold(containerColor = com.dogo.klotinecommercemvvm.ui.theme.AppTheme.colors.screen) { paddingValues ->
         ProfileContent(paddingValues =paddingValues, navController = navContoller )
     }
 }

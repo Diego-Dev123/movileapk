@@ -12,6 +12,7 @@ import com.dogo.klotinecommercemvvm.domain.useCase.address.DeleteAddressUsecase
 import com.dogo.klotinecommercemvvm.domain.useCase.address.FindByUserAddressUsecase
 import com.dogo.klotinecommercemvvm.domain.useCase.address.UpdateAddressUsecase
 import com.dogo.klotinecommercemvvm.domain.repository.LocationRepository
+import com.dogo.klotinecommercemvvm.domain.repository.MercadoPagoCheckoutRepository
 import com.dogo.klotinecommercemvvm.domain.useCase.location.GetCurrentLocationUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.location.GetDepartmentsUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.location.LocationUseCase
@@ -37,6 +38,8 @@ import com.dogo.klotinecommercemvvm.domain.useCase.products.GetTrashProductsUseC
 import com.dogo.klotinecommercemvvm.domain.useCase.products.RestoreProductUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.categories.UpdateCategoryUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.categories.UpdateCategoryWithImageUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.mercado_pago_checkout_service.CreateCheckoutPreferenceUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.mercado_pago_checkout_service.MercadoPagoCheckoutUseCases
 import com.dogo.klotinecommercemvvm.domain.useCase.products.CreateProductUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.products.DeleteProductUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.products.FindAllUseCase
@@ -53,6 +56,14 @@ import com.dogo.klotinecommercemvvm.domain.useCase.users.GetUserUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.users.UpdateUsersUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.users.UpdateUsersWithImageUseCase
 import com.dogo.klotinecommercemvvm.domain.useCase.users.UsersUseCase
+import com.dogo.klotinecommercemvvm.domain.repository.OrdersRepository
+import com.dogo.klotinecommercemvvm.domain.useCase.mercado_pago_checkout_service.SyncPaymentUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.orders.FindAllOrdersUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.orders.FindOrderByIdUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.orders.FindOrdersByUserUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.orders.OrdersUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.orders.UpdateOrderStatusUseCase
+import com.dogo.klotinecommercemvvm.domain.useCase.shoppingBag.ClearShoppingBagUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -108,7 +119,8 @@ object UseCaseModule {
         add = AddUseCase(shoppingBagRepository),
         delete = DeleteUseCase(shoppingBagRepository),
         findAll = FindAllShoppingBagUseCase(shoppingBagRepository),
-        findById = FindByIdShoppingBagUseCase(shoppingBagRepository)
+        findById = FindByIdShoppingBagUseCase(shoppingBagRepository),
+        clear = ClearShoppingBagUseCase(shoppingBagRepository)
     )
 
     @Provides
@@ -129,5 +141,39 @@ object UseCaseModule {
         getCurrentLocation = GetCurrentLocationUseCase(locationRepository)
     )
 
+    @Provides
+    fun provideMercadoPagoCheckoutUseCase(mercadoPagoCheckoutRepository: MercadoPagoCheckoutRepository) =
+        MercadoPagoCheckoutUseCases(
+            createCheckoutPreference = CreateCheckoutPreferenceUseCase(mercadoPagoCheckoutRepository),
+            syncPayment = SyncPaymentUseCase(mercadoPagoCheckoutRepository)
+        )
 
+    @Provides
+    fun provideOrdersUseCase(ordersRepository: OrdersRepository) = OrdersUseCase(
+        findAll = FindAllOrdersUseCase(ordersRepository),
+        findByUser = FindOrdersByUserUseCase(ordersRepository),
+        findById = FindOrderByIdUseCase(ordersRepository),
+        updateStatus = UpdateOrderStatusUseCase(ordersRepository)
+    )
+
+    @Provides
+    fun provideStoreUseCases(repository: com.dogo.klotinecommercemvvm.domain.repository.StoreRepository) =
+        com.dogo.klotinecommercemvvm.domain.useCase.store.StoreUseCases(repository)
+
+    @Provides
+    fun provideAdminUseCases(repository: com.dogo.klotinecommercemvvm.domain.repository.AdminRepository) =
+        com.dogo.klotinecommercemvvm.domain.useCase.store.AdminUseCases(repository)
+
+    @Provides
+    fun provideEngagementUseCases(repository: com.dogo.klotinecommercemvvm.domain.repository.EngagementRepository) =
+        com.dogo.klotinecommercemvvm.domain.useCase.engagement.EngagementUseCases(repository)
+
+
+    @Provides
+    fun providePostSaleUseCases(repository: com.dogo.klotinecommercemvvm.domain.repository.PostSaleRepository) =
+        com.dogo.klotinecommercemvvm.domain.useCase.postsale.PostSaleUseCases(repository)
+
+    @Provides
+    fun providePrivacyUseCases(repository: com.dogo.klotinecommercemvvm.domain.repository.PrivacyRepository) =
+        com.dogo.klotinecommercemvvm.domain.useCase.privacy.PrivacyUseCases(repository)
 }

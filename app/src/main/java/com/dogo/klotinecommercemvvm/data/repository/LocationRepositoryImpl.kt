@@ -13,13 +13,13 @@ import com.dogo.klotinecommercemvvm.domain.model.SearchArea
 import com.dogo.klotinecommercemvvm.domain.repository.LocationRepository
 import com.dogo.klotinecommercemvvm.domain.util.GeoFailure
 import com.dogo.klotinecommercemvvm.domain.util.GeoUtils
+import com.dogo.klotinecommercemvvm.domain.util.NetworkErrors
 import com.dogo.klotinecommercemvvm.domain.util.Resource
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.CancellationException
 import retrofit2.Response
 import java.io.IOException
-import java.net.SocketTimeoutException
 import java.util.Locale
 
 class LocationRepositoryImpl(
@@ -109,10 +109,8 @@ class LocationRepositoryImpl(
         }
     } catch (e: CancellationException) {
         throw e
-    } catch (e: SocketTimeoutException) {
-        Resource.Failure("El servicio de direcciones tardó demasiado. Inténtalo de nuevo.", GeoFailure.TEMPORARY)
     } catch (e: IOException) {
-        Resource.Failure("Sin conexión con el servidor. Puedes escribir la dirección manualmente.", GeoFailure.TEMPORARY)
+        Resource.Failure(NetworkErrors.messageOrNull(e) ?: NetworkErrors.GENERIC, GeoFailure.TEMPORARY)
     } catch (e: Exception) {
         Log.w(TAG, "Error inesperado en el servicio de direcciones: ${e.javaClass.simpleName}")
         Resource.Failure("No se pudo consultar el servicio de direcciones.", GeoFailure.TEMPORARY)

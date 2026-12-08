@@ -47,5 +47,5 @@ internal suspend fun <T> remoteCall(block: suspend () -> Resource<T>): Resource<
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Resource.Failure(e.message ?: "No se pudo conectar con el servidor")
+        Resource.Failure(com.dogo.klotinecommercemvvm.domain.util.NetworkErrors.messageOrNull(e) ?: e.message ?: "No se pudo conectar con el servidor")
     }

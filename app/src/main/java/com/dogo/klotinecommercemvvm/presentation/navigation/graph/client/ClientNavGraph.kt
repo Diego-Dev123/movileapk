@@ -5,7 +5,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
+import com.dogo.klotinecommercemvvm.presentation.navigation.graph.orders.OrdersNavGraph
 import com.dogo.klotinecommercemvvm.presentation.navigation.graph.profile.ProfileNavGraph
+import com.dogo.klotinecommercemvvm.presentation.screens.orders.list.OrdersListScreen
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientCategoryScreen
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientScreen
 import com.dogo.klotinecommercemvvm.presentation.navigation.transition.WarmTransitions
@@ -38,6 +40,11 @@ fun ClientNavGraph(navController: NavHostController){
         composable(route = ClientScreen.profile.route){
             ProfileScreen(navController)
         }
+
+        composable(route = ClientScreen.orders.route){
+            OrdersListScreen(navController, admin = false)
+        }
+        OrdersNavGraph(navController, isAdmin = false)
 
         ProfileNavGraph(navController)
         ClientCategoryNavGraph(navController)

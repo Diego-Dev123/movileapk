@@ -66,7 +66,10 @@ class AdminProductCreateViewModel @Inject constructor(
             description = "",
             image1 = "",
             image2 = "",
-            price = 0.0
+            price = 0.0,
+            cost = "",
+            taxRate = null,
+            stock = ""
         )
         productResponse = null
     }
@@ -107,7 +110,11 @@ class AdminProductCreateViewModel @Inject constructor(
         state = state.copy(description = input)
     }
     fun onPriceInput(input: String){
-        state = state.copy(price = input.toDouble())
+        // texto inválido no cierra la app
+        state = state.copy(price = input.toDoubleOrNull() ?: 0.0)
     }
+    fun onCostInput(input: String) { state = state.copy(cost = input) }
+    fun onTaxRate(rate: Double?) { state = state.copy(taxRate = rate) }
+    fun onStockInput(input: String) { state = state.copy(stock = input) }
 
 }

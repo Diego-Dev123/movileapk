@@ -1,46 +1,29 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.home.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.material3.NavigationBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
+import com.dogo.klotinecommercemvvm.notification.OrderBadges
+import com.dogo.klotinecommercemvvm.notification.SupportBadges
+import com.dogo.klotinecommercemvvm.presentation.components.BottomTab
+import com.dogo.klotinecommercemvvm.presentation.components.RoleBottomBar
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.client.ClientScreen
 
 @Composable
-fun ClientButtonBar(navController: NavHostController){
-    val screens = listOf(
-        ClientScreen.productList,
-        ClientScreen.categoryList,
-        ClientScreen.profile
-    )
-
-    val navBackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackEntry?.destination
-    val ButtonBarDestination = screens.any{ it.route == currentDestination?.route}
-
-
-    //la barra se desliza al entrar/salir de las pantallas internas (p. ej. productos de una categoría)
-    AnimatedVisibility(
-        visible = ButtonBarDestination,
-        enter = slideInVertically(tween(260)) { it } + fadeIn(tween(260)),
-        exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200))
-    ){
-        NavigationBar{
-            screens.forEach {screen ->
-                ClientButtonBarItem(
-                    screen = screen,
-                    currentDestination = currentDestination,
-                    navController = navController
-                )
+fun ClientButtonBar(navController: NavHostController) {
+    // pedidos con novedades y mensajes de soporte sin leer
+    val orders by OrderBadges.count.collectAsState()
+    val support by SupportBadges.unread.collectAsState()
+    val tabs = listOf(ClientScreen.productList, ClientScreen.categoryList, ClientScreen.orders, ClientScreen.profile).map {
+        BottomTab(
+            it.route, it.title, it.icon,
+            badge = when (it) {
+                ClientScreen.orders -> orders
+                ClientScreen.profile -> support
+                else -> 0
             }
-        }
+        )
     }
-
+    RoleBottomBar(navController, tabs)
 }

@@ -1,5 +1,9 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.roles.components
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import com.dogo.klotinecommercemvvm.ui.theme.neu
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -38,12 +42,7 @@ import com.dogo.klotinecommercemvvm.presentation.components.AppAsyncImage
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.domain.model.Rol
 import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import kotlinx.coroutines.delay
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_600
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_600
 
 @Composable
 fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
@@ -66,13 +65,13 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
         else -> null
     }
     val iconColors = if (rol.route == Graph.ADMIN) {
-        listOf(Blue_500, Blue_600)
+        listOf(AppTheme.colors.info, AppTheme.colors.primary)
     } else {
-        listOf(Teal_500, Teal_600)
+        listOf(AppTheme.colors.accent, AppTheme.colors.success)
     }
 
-    Card(
-        modifier = Modifier
+    NeuCard(
+            modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer {
                 alpha = progress.value
@@ -84,10 +83,9 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
                     popUpTo(route = Graph.ROLES)
                 }
             },
-        shape = shape,
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
+            shape = shape,
+            contentPadding = PaddingValues(0.dp)
+        ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,7 +103,7 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
                         modifier = Modifier.size(38.dp),
                         painter = painterResource(id = iconRes),
                         contentDescription = rol.name,
-                        tint = Color.White
+                        tint = AppTheme.colors.onPrimary
                     )
                 }
             } else {
@@ -113,7 +111,7 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
                     modifier = Modifier
                         .size(72.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFF2F4F7)),
+                        .background(AppTheme.colors.sunken),
                     model = rol.image,
                     contentDescription = rol.name,
                     contentScale = ContentScale.Crop
@@ -128,7 +126,7 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
                     text = rol.name,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 18.sp,
-                    color = grisOscuro
+                    color = AppTheme.colors.textPrimary
                 )
                 if (subtitle.isNotEmpty()) {
                     Text(
@@ -136,20 +134,20 @@ fun RolesItem(rol: Rol, index: Int, navController: NavHostController){
                         text = subtitle,
                         fontSize = 13.sp,
                         lineHeight = 17.sp,
-                        color = Color(0xFF6B7280)
+                        color = AppTheme.colors.textSecondary
                     )
                 }
             }
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .background(Blue_500.copy(alpha = 0.15f), CircleShape),
+                    .background(AppTheme.colors.info.copy(alpha = 0.15f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowForward,
                     contentDescription = null,
-                    tint = Blue_500
+                    tint = AppTheme.colors.info
                 )
             }
         }

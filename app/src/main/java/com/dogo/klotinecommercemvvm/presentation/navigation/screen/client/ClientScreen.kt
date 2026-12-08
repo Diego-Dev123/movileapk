@@ -1,10 +1,12 @@
 package com.dogo.klotinecommercemvvm.presentation.navigation.screen.client
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.dogo.klotinecommercemvvm.presentation.components.AppIcons
 
 sealed class ClientScreen(
     val route: String,
@@ -14,14 +16,20 @@ sealed class ClientScreen(
 
     object categoryList: ClientScreen(
         route = "client/category/list",
-        title = "Categorias",
-        icon = Icons.Default.List
+        title = "Categorías",
+        icon = AppIcons.Category
     )
 
     object productList: ClientScreen(
         route = "client/product/list",
-        title = "Productos",
-        icon = Icons.Default.ThumbUp
+        title = "Inicio",
+        icon = Icons.Default.Home
+    )
+    // pedidos del cliente con su estado y comprobante
+    object orders: ClientScreen(
+        route = "client/orders",
+        title = "Pedidos",
+        icon = AppIcons.Shipping
     )
     object profile: ClientScreen(
         route = "client/profile",

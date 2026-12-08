@@ -1,6 +1,8 @@
 package com.dogo.klotinecommercemvvm.presentation
 
 import android.annotation.SuppressLint
+import android.content.Intent
+import com.dogo.klotinecommercemvvm.notification.AppDeepLinks
 import android.os.Bundle
 import android.graphics.Color
 import androidx.activity.ComponentActivity
@@ -25,20 +27,42 @@ import com.dogo.klotinecommercemvvm.presentation.navigation.Graph
 import com.dogo.klotinecommercemvvm.presentation.navigation.graph.root.RootNavGraph
 import com.dogo.klotinecommercemvvm.ui.theme.KlotinEcommerceMVVMTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.dogo.klotinecommercemvvm.ui.theme.ThemeMode
+import com.dogo.klotinecommercemvvm.ui.theme.ThemePreferences
+import com.dogo.klotinecommercemvvm.ui.theme.isDark
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var authDataStore: com.dogo.klotinecommercemvvm.data.dataSource.local.dataStore.AuthDataStore
+
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //barras del sistema siempre en estilo claro (iconos oscuros sobre fondo claro): con el estilo
-        //automático el modo oscuro del teléfono dejaba los iconos blancos sobre la app clara
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(NAV_BAR_LIGHT_SCRIM, NAV_BAR_DARK_SCRIM)
-        )
+        // regreso de Mercado Pago o notificación tocada con la app cerrada
+        if (savedInstanceState == null) AppDeepLinks.handle(intent)
+        applySystemBars(dark = false)
         setContent {
-            KlotinEcommerceMVVMTheme {
+            // tema guardado en Ajustes (automático, claro u oscuro)
+            val mode by themePreferences.mode.collectAsState(initial = ThemeMode.SYSTEM)
+            val dark = mode.isDark(isSystemInDarkTheme())
+            LaunchedEffect(dark) { applySystemBars(dark) }
+            // sesión invalidada en el servidor: se borra y se vuelve al inicio de sesión
+            LaunchedEffect(Unit) {
+                com.dogo.klotinecommercemvvm.core.SessionEvents.expired.collect { message ->
+                    authDataStore.delete()
+                    android.widget.Toast.makeText(this@MainActivity, message ?: "Tu sesión se cerró. Vuelve a iniciar sesión", android.widget.Toast.LENGTH_LONG).show()
+                    finish()
+                    startActivity(Intent(this@MainActivity, MainActivity::class.java))
+                }
+            }
+            KlotinEcommerceMVVMTheme(mode = mode) {
                 val navController = rememberNavController()
                 val startRoute = if (intent.getBooleanExtra(EXTRA_ROLE_SWITCH, false)) Graph.ROLE_SWITCH else Graph.SPLASH
                 val snackbarHostState = remember { SnackbarHostState() }
@@ -60,6 +84,28 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // iconos de las barras del sistema acordes al tema de la app, no al del teléfono
+    private fun applySystemBars(dark: Boolean) {
+        if (dark) {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.dark(NAV_BAR_DARK_SCRIM)
+            )
+        } else {
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                navigationBarStyle = SystemBarStyle.light(NAV_BAR_LIGHT_SCRIM, NAV_BAR_DARK_SCRIM)
+            )
+        }
+    }
+
+    // singleTask: con la app abierta el enlace llega aquí y cierra la pestaña de pago
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        AppDeepLinks.handle(intent)
     }
 
     companion object {

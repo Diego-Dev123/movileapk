@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.admin.product.update
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.util.Log
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -9,7 +10,6 @@ import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.co
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.components.CreateProduct
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.update.components.AdminProductUpdateContent
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.update.components.UpdateProduct
-import com.dogo.klotinecommercemvvm.ui.theme.Gris200
 
 @Composable
 fun AdminProductUpdateScreen(navController: NavHostController, productParam : String){
@@ -24,7 +24,7 @@ fun AdminProductUpdateScreen(navController: NavHostController, productParam : St
                 navController = navController
             )
         },
-        containerColor = Gris200
+        containerColor = AppTheme.colors.screen
     ) {paddingValues ->
         AdminProductUpdateContent(paddingValues = paddingValues)
     }

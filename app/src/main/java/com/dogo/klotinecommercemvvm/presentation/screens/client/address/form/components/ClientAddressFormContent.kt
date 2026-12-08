@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -65,9 +66,6 @@ import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.Cli
 import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.ClientAddressFormViewModel
 import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components.map.MapCameraController
 import com.dogo.klotinecommercemvvm.presentation.screens.client.address.form.components.map.reloadStyle
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.DangerRed
-import com.dogo.klotinecommercemvvm.ui.theme.WarmGray
 import kotlin.math.max
 import kotlin.math.min
 
@@ -174,7 +172,7 @@ fun ClientAddressFormContent(
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(18.dp),
                                             strokeWidth = 2.dp,
-                                            color = Blue_800
+                                            color = AppTheme.colors.primary
                                         )
                                     }
                                 }
@@ -184,7 +182,7 @@ fun ClientAddressFormContent(
                                             Icon(
                                                 imageVector = Icons.Default.Clear,
                                                 contentDescription = "Borrar dirección",
-                                                tint = WarmGray
+                                                tint = AppTheme.colors.textSecondary
                                             )
                                         }
                                     }
@@ -380,14 +378,14 @@ private fun MapHint(state: ClientAddressFormState, onUseNearby: () -> Unit) {
             modifier = Modifier.size(16.dp),
             imageVector = if (error != null || state.geoUnavailable) Icons.Default.Info else Icons.Default.LocationOn,
             contentDescription = null,
-            tint = if (error != null) DangerRed else WarmGray
+            tint = if (error != null) AppTheme.colors.danger else AppTheme.colors.textSecondary
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             modifier = Modifier.weight(1f),
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = if (error != null) DangerRed else WarmGray,
+            color = if (error != null) AppTheme.colors.danger else AppTheme.colors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -401,7 +399,7 @@ private fun MapHint(state: ClientAddressFormState, onUseNearby: () -> Unit) {
                 text = "Usar",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
-                color = Blue_800
+                color = AppTheme.colors.primary
             )
         }
     }

@@ -2,6 +2,10 @@ package com.dogo.klotinecommercemvvm.data.dataSource.remote.service
 
 import com.dogo.klotinecommercemvvm.domain.model.AuthResponse
 import com.dogo.klotinecommercemvvm.domain.model.LoginRequest
+import com.dogo.klotinecommercemvvm.domain.model.NotificationTokenRequest
+import retrofit2.http.DELETE
+import retrofit2.http.Header
+import retrofit2.http.Query
 import com.dogo.klotinecommercemvvm.domain.model.User
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -16,6 +20,17 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 
 interface UsersService {
+
+    // token push de este celular
+    @PUT("users/notification-token")
+    suspend fun saveNotificationToken(@Body request: NotificationTokenRequest): Response<Unit>
+
+    // auth explícito: al cerrar sesión ya no hay token guardado
+    @DELETE("users/notification-token")
+    suspend fun deleteNotificationToken(
+        @Header("Authorization") auth: String,
+        @Query("token") token: String
+    ): Response<Unit>
 
     //datos actuales del usuario (nombre, teléfono, foto...): la sesión guardada en el dispositivo puede estar desactualizada
     @GET("users/{id}")

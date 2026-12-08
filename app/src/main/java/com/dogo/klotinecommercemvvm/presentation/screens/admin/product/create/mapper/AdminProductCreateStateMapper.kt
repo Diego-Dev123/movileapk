@@ -9,5 +9,8 @@ fun AdminProductCreateState.toProduct(): Product{
         description = description,
         idCategory = idCategory,
         price = price,
+        costPrice = cost.toDoubleOrNull(),
+        taxRate = taxRate,
+        stock = stock.toIntOrNull()
     )
 }

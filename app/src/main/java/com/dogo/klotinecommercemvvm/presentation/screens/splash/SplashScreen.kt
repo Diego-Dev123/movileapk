@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.splash
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -22,7 +23,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.dogo.klotinecommercemvvm.R
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -46,7 +46,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White),
+            .background(AppTheme.colors.card),
         contentAlignment = Alignment.Center
     ) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -60,7 +60,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                     scaleY = s
                     alpha = (1f - wave.value) * 0.35f
                 }
-                .background(Teal_500, CircleShape)
+                .background(AppTheme.colors.accent, CircleShape)
         )
 
         Image(

@@ -1,5 +1,11 @@
 package com.optic.ecommerceappmvvm.presentation.components
 
+import com.dogo.klotinecommercemvvm.core.ImageVariant
+import com.dogo.klotinecommercemvvm.presentation.components.drawImageSkeleton
+import com.dogo.klotinecommercemvvm.presentation.components.rememberShimmer
+
+import androidx.compose.ui.draw.drawBehind
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -18,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.dogo.klotinecommercemvvm.presentation.components.rememberAppImageRequest
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
 
 private val PhotoShape = RoundedCornerShape(20.dp)
-private val PlaceholderText = Color(0xFF6B7280)
+private val PlaceholderText
+    @Composable get() = AppTheme.colors.textSecondary
 
 /**
  * Carrusel de fotos del producto.
@@ -79,20 +84,16 @@ private fun ProductPhoto(url: String, modifier: Modifier) {
     }
 
     //sin crossfade de Coil: el fundido de entrada se hace aquí, sobre la foto ya medida
-    val request = rememberAppImageRequest(url, crossfade = false)
+    val request = rememberAppImageRequest(url, crossfade = false, variant = ImageVariant.Large)
 
     SubcomposeAsyncImage(
         model = request,
         contentDescription = "Foto del producto",
         modifier = modifier,
         loading = {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(30.dp),
-                    color = Blue_500,
-                    strokeWidth = 2.5.dp
-                )
-            }
+            val c = AppTheme.colors
+            val shimmer = rememberShimmer()
+            Box(Modifier.fillMaxSize().drawBehind { drawImageSkeleton(c, shimmer) })
         },
         error = { PhotoPlaceholder(Modifier.fillMaxSize(), "Imagen no disponible") },
         success = { success ->
@@ -132,14 +133,14 @@ private fun PhotoPlaceholder(modifier: Modifier, message: String) {
         Box(
             modifier = Modifier
                 .size(76.dp)
-                .background(Color.White.copy(alpha = 0.75f), CircleShape),
+                .background(AppTheme.colors.card.copy(alpha = 0.75f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 modifier = Modifier.size(36.dp),
                 imageVector = Icons.Default.ShoppingCart,
                 contentDescription = null,
-                tint = Blue_500
+                tint = AppTheme.colors.info
             )
         }
         Text(

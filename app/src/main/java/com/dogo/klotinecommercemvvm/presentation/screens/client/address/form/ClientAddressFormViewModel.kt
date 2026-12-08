@@ -52,6 +52,12 @@ class ClientAddressFormViewModel @Inject constructor(
 
     val isEditing: Boolean = editingAddress?.id != null
 
+    // modo "solo elegir ubicación" (punto de recogida del admin): no guarda una dirección del usuario,
+    // devuelve la ubicación validada a la pantalla anterior
+    var pickOnly: Boolean = false
+    var picked by mutableStateOf<Address?>(null)
+        private set
+
     private val savedPoint: GeoPoint? = editingAddress?.let { address ->
         val lat = address.latitude
         val lng = address.longitude
@@ -372,6 +378,10 @@ class ClientAddressFormViewModel @Inject constructor(
         if (errors.hasErrors) return
 
         val address = state.toAddress()
+        if (pickOnly) {
+            picked = address
+            return
+        }
         viewModelScope.launch {
             saveResponse = Resource.Loading
             val id = state.id

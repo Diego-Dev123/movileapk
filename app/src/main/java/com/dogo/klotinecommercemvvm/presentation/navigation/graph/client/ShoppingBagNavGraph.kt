@@ -39,10 +39,16 @@ fun NavGraphBuilder.ShoppingBagNavGraph(navController: NavHostController) {
         }
 
         composable(
-            route = ShoppingBagScreen.addressList.route
-        ) {
-            ClientAddressListScreen(navController)
-
+            route = ShoppingBagScreen.addressList.route,
+            arguments = listOf(navArgument(ShoppingBagScreen.addressList.ARG_CHECKOUT) {
+                type = NavType.BoolType
+                defaultValue = true
+            })
+        ) { entry ->
+            ClientAddressListScreen(
+                navController,
+                checkout = entry.arguments?.getBoolean(ShoppingBagScreen.addressList.ARG_CHECKOUT) ?: true
+            )
         }
 
         composable(

@@ -31,5 +31,9 @@ interface ShoppingBagDao {
     @Query("DELETE FROM shopping_bag WHERE id = :id")
     suspend fun delete(id: String)
 
+    // tras un pago aprobado
+    @Query("DELETE FROM shopping_bag")
+    suspend fun deleteAll()
+
 
 }

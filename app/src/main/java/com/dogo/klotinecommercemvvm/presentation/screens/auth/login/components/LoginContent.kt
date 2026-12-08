@@ -1,5 +1,8 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.auth.login.components
 
+import androidx.compose.foundation.border
+import com.dogo.klotinecommercemvvm.presentation.components.NeuCard
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import android.content.ContentValues
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -51,14 +54,12 @@ import androidx.navigation.NavHostController
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultButton
 import com.dogo.klotinecommercemvvm.domain.util.Resource
+import com.dogo.klotinecommercemvvm.presentation.components.AuthBackground
 import com.dogo.klotinecommercemvvm.presentation.components.AuthButton
 import com.dogo.klotinecommercemvvm.presentation.components.DefaultTextField
 import com.dogo.klotinecommercemvvm.presentation.components.JumpingCart
 import com.dogo.klotinecommercemvvm.presentation.navigation.screen.auth.AuthScreen
 import com.dogo.klotinecommercemvvm.presentation.screens.auth.login.LoginViewModel
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_800
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import dagger.hilt.android.lifecycle.HiltViewModel
 
 @Composable
@@ -74,21 +75,7 @@ fun LoginContent(navController: NavHostController, padingValues: PaddingValues, 
         }
     }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                modifier = Modifier.fillMaxSize(),
-                painter = painterResource(id = R.drawable.banner),
-                contentDescription = "imagen de fondo",
-                contentScale = ContentScale.Crop,
-                colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply {
-                    setToScale(
-                        0.5f,
-                        0.5f,
-                        0.5f,
-                        1f
-                    )
-                })
-            )
+        AuthBackground {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(top = 50.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -98,23 +85,20 @@ fun LoginContent(navController: NavHostController, padingValues: PaddingValues, 
                     modifier = Modifier.padding(top = 7.dp),
                     text = "DievApp",
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = AppTheme.colors.textPrimary,
                     fontSize = 20.sp
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                Card(
-                    modifier = Modifier.fillMaxWidth().height(330.dp),
-                    shape = RoundedCornerShape(
-                        topEnd = 30.dp,
-                        topStart = 30.dp,
-                    ),
-                    //color para background
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.White.copy(alpha = 0.7f)
-                    )
-                ) {
+                val cardShape = RoundedCornerShape(topEnd = 30.dp, topStart = 30.dp)
+                NeuCard(
+            // borde fino de luz: separa la tarjeta del fondo de marca también en tema oscuro
+            modifier = Modifier.fillMaxWidth()
+                .border(1.dp, AppTheme.colors.neuLight.copy(alpha = 0.7f), cardShape),
+            shape = cardShape,
+            contentPadding = PaddingValues(0.dp)
+        ) {
                     Column(
-                        modifier = Modifier.padding(top = 30.dp, end = 30.dp, start = 30.dp)
+                        modifier = Modifier.padding(top = 30.dp, end = 30.dp, start = 30.dp, bottom = 24.dp)
                             .verticalScroll(
                                 rememberScrollState()
                             )
@@ -124,7 +108,7 @@ fun LoginContent(navController: NavHostController, padingValues: PaddingValues, 
                             text = "INGRESAR",
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
-                            color = Color.Black
+                            color = AppTheme.colors.textPrimary
                         )
 
                         DefaultTextField(
@@ -157,18 +141,18 @@ fun LoginContent(navController: NavHostController, padingValues: PaddingValues, 
                             loading = vm.loginResponse is Resource.Loading,
                             onClick = { vm.login() }
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         //texto de abajo
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth(),
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            Text(text = "No tienes cuenta?", color = grisOscuro)
+                            Text(text = "No tienes cuenta?", color = AppTheme.colors.textPrimary)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 modifier = Modifier.clickable { navController.navigate(route = AuthScreen.Register.route) },
-                                color = Blue_800,
+                                color = AppTheme.colors.primary,
                                 fontWeight = FontWeight.Bold,
                                 text = "Registrarse"
                             )

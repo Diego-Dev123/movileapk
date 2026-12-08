@@ -1,5 +1,16 @@
 package com.dogo.klotinecommercemvvm.presentation.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.dogo.klotinecommercemvvm.ui.theme.NeuDepth
+import com.dogo.klotinecommercemvvm.ui.theme.Radius
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -30,7 +41,6 @@ import androidx.compose.ui.unit.sp
 import com.dogo.klotinecommercemvvm.R
 import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
 import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -69,46 +79,35 @@ fun AppSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier)
 
 @Composable
 private fun AppSnackbar(message: String, type: MessageType) {
-    val accent = when (type) {
-        MessageType.Success -> Teal_500
-        MessageType.Error -> Color(0xFFDC2626)
-        MessageType.Info -> Blue_500
+    val c = AppTheme.colors
+    val tone = when (type) {
+        MessageType.Success -> Tone.Success
+        MessageType.Error -> Tone.Danger
+        MessageType.Info -> Tone.Info
     }
-    Surface(
+    val icon = when (type) {
+        MessageType.Success -> Icons.Default.CheckCircle
+        MessageType.Error -> Icons.Default.Warning
+        MessageType.Info -> Icons.Default.Info
+    }
+    NeuSurface(
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .widthIn(max = 480.dp)
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        shadowElevation = 8.dp
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        shape = Radius.md,
+        depth = NeuDepth.Medium,
+        color = c.elevated
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .width(5.dp)
-                    .height(64.dp)
-                    .background(accent)
-            )
-            Box(
-                modifier = Modifier
-                    .padding(start = 12.dp)
-                    .size(40.dp)
-                    .background(accent.copy(alpha = 0.12f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    modifier = Modifier.size(26.dp),
-                    painter = painterResource(id = R.drawable.shopping_cart_blue),
-                    contentDescription = null
-                )
-            }
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ToneIcon(icon, tone, size = 36.dp)
             Text(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 12.dp),
                 text = message,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = grisOscuro
+                color = c.textPrimary
             )
         }
     }

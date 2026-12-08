@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.dogo.klotinecommercemvvm.R
@@ -32,6 +33,8 @@ class ComposeFileProvider: FileProvider(R.xml.file_paths) {
                     context.cacheDir
                 )
                 FileUtils.copyInputStreamToFile(stream, file)
+                // galería: misma reducción que la cámara (WebP, lado mayor 1600 px) antes de subirla
+                shrinkPhoto(file)
                 return file
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -67,10 +70,11 @@ class ComposeFileProvider: FileProvider(R.xml.file_paths) {
 
         /**
          * Una foto de cámara pesa varios MB (12-50 MP) y llega con la orientación guardada en EXIF.
-         * La reduce a [maxSide] px, la endereza y la recomprime en el mismo archivo.
-         * Si algo falla deja el original intacto (sigue siendo válido, solo más pesado).
+         * La reduce a [maxSide] px, la endereza y la recomprime en WebP (conserva transparencia y pesa
+         * bastante menos que JPEG/PNG a igual calidad visual) en el mismo archivo.
+         * Si el resultado no es más liviano que el original, o algo falla, deja el original intacto.
          */
-        fun shrinkPhoto(file: File, maxSide: Int = 1600, quality: Int = 85): Boolean {
+        fun shrinkPhoto(file: File, maxSide: Int = 1600, quality: Int = 88): Boolean {
             return try {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(file.path, bounds)
@@ -100,7 +104,11 @@ class ComposeFileProvider: FileProvider(R.xml.file_paths) {
                 if (scale < 1f) matrix.postScale(scale, scale)
 
                 val result = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-                file.outputStream().use { result.compress(Bitmap.CompressFormat.JPEG, quality, it) }
+                val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY
+                else @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP
+                val bytes = java.io.ByteArrayOutputStream().also { result.compress(format, quality, it) }.toByteArray()
+                val transformed = !matrix.isIdentity || sample > 1
+                if (transformed || bytes.size < file.length()) file.writeBytes(bytes)
                 if (result !== decoded) decoded.recycle()
                 result.recycle()
                 true
@@ -115,4 +123,10 @@ class ComposeFileProvider: FileProvider(R.xml.file_paths) {
 
     }
 
+}
+
+// imagen elegida por el usuario -> archivo temporal reducido, listo para subir (chat, evidencias)
+fun uploadableImage(context: android.content.Context, uri: android.net.Uri): java.io.File? {
+    // createFileFromUri ya la reduce y la pasa a WebP
+    return ComposeFileProvider.createFileFromUri(context, uri)
 }

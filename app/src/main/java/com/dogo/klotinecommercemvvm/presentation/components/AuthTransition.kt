@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.components
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -31,7 +32,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dogo.klotinecommercemvvm.R
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
 
 @Composable
 fun AuthTransition(modifier: Modifier = Modifier, text: String = "Preparando tu cuenta") {
@@ -55,7 +55,7 @@ fun AuthTransition(modifier: Modifier = Modifier, text: String = "Preparando tu 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.White),
+            .background(AppTheme.colors.card),
         contentAlignment = Alignment.Center
     ) {
         Wave(ring.value)
@@ -79,7 +79,7 @@ fun AuthTransition(modifier: Modifier = Modifier, text: String = "Preparando tu 
                         modifier = Modifier
                             .size(9.dp)
                             .graphicsLayer { this.alpha = alpha.value }
-                            .background(Teal_500, CircleShape)
+                            .background(AppTheme.colors.accent, CircleShape)
                     )
                 }
             }
@@ -87,7 +87,7 @@ fun AuthTransition(modifier: Modifier = Modifier, text: String = "Preparando tu 
                 modifier = Modifier.padding(top = 12.dp),
                 text = text,
                 fontSize = 14.sp,
-                color = Color(0xFF6B7280)
+                color = AppTheme.colors.textSecondary
             )
         }
     }
@@ -104,7 +104,7 @@ private fun Wave(progress: Float) {
                 scaleY = s
                 alpha = (1f - progress) * 0.28f
             }
-            .background(Teal_500, CircleShape)
+            .background(AppTheme.colors.accent, CircleShape)
     )
 }
 

@@ -1,5 +1,6 @@
 package com.dogo.klotinecommercemvvm.presentation.screens.splash
 
+import com.dogo.klotinecommercemvvm.ui.theme.AppTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -36,16 +37,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.dogo.klotinecommercemvvm.R
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_500
-import com.dogo.klotinecommercemvvm.ui.theme.RolesBackground
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_500
-import com.dogo.klotinecommercemvvm.ui.theme.grisOscuro
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import com.dogo.klotinecommercemvvm.ui.theme.Blue_600
-import com.dogo.klotinecommercemvvm.ui.theme.Teal_600
 
 @Composable
 fun RoleSwitchScreen(onFinished: () -> Unit) {
@@ -73,7 +68,7 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(RolesBackground)),
+            .background(Brush.verticalGradient(listOf(AppTheme.colors.primarySoft, AppTheme.colors.screen, AppTheme.colors.accentSoft))),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -90,7 +85,7 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
                 val depth = sin(theta)
                 OrbitIcon(
                     icon = R.drawable.ic_role_admin,
-                    colors = listOf(Blue_500, Blue_600),
+                    colors = listOf(AppTheme.colors.info, AppTheme.colors.primary),
                     x = cos(theta) * 78f,
                     y = depth * 30f,
                     scale = 1f + 0.22f * depth,
@@ -98,7 +93,7 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
                 )
                 OrbitIcon(
                     icon = R.drawable.ic_role_client,
-                    colors = listOf(Teal_500, Teal_600),
+                    colors = listOf(AppTheme.colors.accent, AppTheme.colors.success),
                     x = -cos(theta) * 78f,
                     y = -depth * 30f,
                     scale = 1f - 0.22f * depth,
@@ -110,13 +105,13 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
                 text = "Cambiando de rol",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = grisOscuro
+                color = AppTheme.colors.textPrimary
             )
             Text(
                 modifier = Modifier.padding(top = 6.dp),
                 text = "Un momento, estamos preparando todo",
                 fontSize = 14.sp,
-                color = Color(0xFF6B7280)
+                color = AppTheme.colors.textSecondary
             )
             Row(
                 modifier = Modifier.padding(top = 20.dp),
@@ -127,7 +122,7 @@ fun RoleSwitchScreen(onFinished: () -> Unit) {
                         modifier = Modifier
                             .size(10.dp)
                             .graphicsLayer { this.alpha = alpha.value }
-                            .background(Blue_500, CircleShape)
+                            .background(AppTheme.colors.info, CircleShape)
                     )
                 }
             }
@@ -153,7 +148,7 @@ private fun OrbitIcon(
                 scaleX = scale
                 scaleY = scale
             }
-            .shadow(8.dp, CircleShape)
+            .shadow(3.dp, CircleShape)
             .size(84.dp)
             .background(Brush.linearGradient(colors), CircleShape),
         contentAlignment = Alignment.Center
@@ -162,7 +157,7 @@ private fun OrbitIcon(
             modifier = Modifier.size(44.dp),
             painter = painterResource(id = icon),
             contentDescription = null,
-            tint = Color.White
+            tint = AppTheme.colors.onPrimary
         )
     }
 }

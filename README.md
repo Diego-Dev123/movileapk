@@ -88,7 +88,7 @@ SDK mínimo 24, destino y compilación 36, Java 11.
 ./gradlew testDebugUnitTest
 ```
 
-La app permite tráfico HTTP sin cifrar (`usesCleartextTraffic`) para desarrollo local. Para producción conviene usar HTTPS.
+La app usa por defecto el backend de producción en Railway (`BACKEND_URL` en `gradle.properties`, HTTPS/WSS) tanto en debug como en release. Para apuntar a un backend local, añade `backend.url=http://10.0.2.2:3000/` (emulador) o `backend.url=http://IP_DEL_PC:3000/` (celular) en `local.properties`; solo entonces se habilita el tráfico HTTP sin cifrar.
 
 ## Contrato con el backend
 
