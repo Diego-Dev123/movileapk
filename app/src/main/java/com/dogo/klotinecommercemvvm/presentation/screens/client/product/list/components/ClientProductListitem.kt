@@ -23,6 +23,8 @@ fun ClientProductListItem(navController: NavHostController, product: Product){
             title = product.name,
             description = product.description,
             price = product.salePrice,
+            originalPrice = product.listPrice.takeIf { product.hasDiscount },
+            badge = product.offerBadge,
             imageOnSide = true
         )
     }

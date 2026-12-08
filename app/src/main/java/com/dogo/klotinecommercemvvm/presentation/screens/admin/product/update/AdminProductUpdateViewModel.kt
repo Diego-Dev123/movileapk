@@ -3,6 +3,8 @@ package com.dogo.klotinecommercemvvm.presentation.screens.admin.product.update
 import com.dogo.klotinecommercemvvm.domain.model.LaunchConfig
 import com.dogo.klotinecommercemvvm.domain.useCase.postsale.PostSaleUseCases
 import com.dogo.klotinecommercemvvm.presentation.util.parseServerDate
+import com.dogo.klotinecommercemvvm.presentation.util.formatPrice
+import com.dogo.klotinecommercemvvm.presentation.screens.admin.offer.OfferEditor
 import com.dogo.klotinecommercemvvm.presentation.util.toServerDate
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -20,7 +22,6 @@ import com.dogo.klotinecommercemvvm.presentation.screens.admin.Category.create.m
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.AdminProductCreateState
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.create.mapper.toProduct
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.update.mapper.toProduct
-import com.dogo.klotinecommercemvvm.presentation.util.ComposeFileProvider
 import com.dogo.klotinecommercemvvm.presentation.util.ResultingActivityHandler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -111,6 +112,19 @@ class AdminProductUpdateViewModel @Inject constructor(
         launchSaving = false
     }
 
+    // ---------- oferta automática (se aplica sola, sin código; los cupones van aparte) ----------
+    val offer = OfferEditor(product.offerPercent, product.offerStartAt, product.offerEndAt)
+
+    // precio final con IVA que verá el cliente con la oferta
+    val offerPreview: String?
+        get() = offer.percentValue?.let {
+            "El cliente pagará ${formatPrice(product.listPrice * (100 - it) / 100)} en lugar de ${formatPrice(product.listPrice)} (IVA incluido)"
+        }
+
+    fun saveOffer(remove: Boolean = false) = viewModelScope.launch {
+        offer.save(remove) { postSale.productOffer(product.id.orEmpty(), it) }?.let { launchMessage = it }
+    }
+
     //upd
 
     fun updateProduct() = viewModelScope.launch {
@@ -165,17 +179,14 @@ class AdminProductUpdateViewModel @Inject constructor(
 
     //selecionar desde galeria
     fun pickImage(imageNumber: Int) = viewModelScope.launch{
-        val result = resultingActivityHandler.getContent("image/*")
-        if(result!=null){
-            if(imageNumber == 1){
-                file1 = ComposeFileProvider.createFileFromUri(context, result)
-                state = state.copy(image1 = result.toString())
-//                files.add(file1!!)
-            } else if(imageNumber == 2){
-                file2 = ComposeFileProvider.createFileFromUri(context, result)
-                state = state.copy(image2 = result.toString())
-//                files.add(file2!!)
-            }
+        // se copia y reduce fuera del hilo principal; si falla, el handler avisa al usuario
+        val picked = resultingActivityHandler.pickImage(context) ?: return@launch
+        if(imageNumber == 1){
+            file1 = picked.file
+            state = state.copy(image1 = picked.uri.toString())
+        } else if(imageNumber == 2){
+            file2 = picked.file
+            state = state.copy(image2 = picked.uri.toString())
         }
     }
     //tomar foto

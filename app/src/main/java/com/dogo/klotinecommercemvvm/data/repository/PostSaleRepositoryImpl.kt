@@ -48,6 +48,10 @@ class PostSaleRepositoryImpl(private val service: PostSaleService) : PostSaleRep
     override suspend fun launches() = ResponseToRequest.send { service.launches() }
     override suspend fun configureLaunch(productId: String, config: LaunchConfig) =
         ResponseToRequest.send { service.configureLaunch(productId, config) }
+    override suspend fun productOffer(productId: String, config: OfferConfig) =
+        ResponseToRequest.send { service.productOffer(productId, config) }
+    override suspend fun categoryOffer(categoryId: String, config: OfferConfig) =
+        ResponseToRequest.send { service.categoryOffer(categoryId, config) }
     override suspend fun reminders() = ResponseToRequest.send { service.reminders() }
     override suspend fun setReminder(productId: String, on: Boolean) =
         ResponseToRequest.sendEmpty { if (on) service.remind(productId) else service.forget(productId) }

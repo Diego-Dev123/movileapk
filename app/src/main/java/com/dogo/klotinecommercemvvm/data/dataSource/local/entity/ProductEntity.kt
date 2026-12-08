@@ -28,6 +28,8 @@ data class ProductEntity(
     @ColumnInfo("presale_left") val presaleLeft: Int? = null,
     @ColumnInfo("price_with_tax") val priceWithTax: Double? = null,
     @ColumnInfo("applied_tax_rate") val appliedTaxRate: Double? = null,
+    @ColumnInfo("active_offer_percent") val activeOfferPercent: Double? = null,
+    @ColumnInfo("active_offer_ends_at") val activeOfferEndsAt: String? = null,
 
 
 )

@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dogo.klotinecommercemvvm.presentation.util.formatPrice
@@ -33,6 +34,9 @@ fun ItemCard(
     title: String,
     description: String,
     price: Double? = null,
+    // precio normal tachado y etiqueta ("-20 %") cuando hay oferta automática o preventa
+    originalPrice: Double? = null,
+    badge: String? = null,
     imageOnSide: Boolean = false,
     onClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
@@ -68,12 +72,19 @@ fun ItemCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (price != null) {
-                        Text(
-                            formatPrice(price),
-                            modifier = Modifier.padding(top = 4.dp),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = c.primary
-                        )
+                        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(formatPrice(price), style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            if (originalPrice != null && originalPrice > price) {
+                                Text(
+                                    formatPrice(originalPrice),
+                                    modifier = Modifier.padding(start = 6.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.textTertiary,
+                                    textDecoration = TextDecoration.LineThrough
+                                )
+                            }
+                            if (badge != null) OfferBadge(badge, Modifier.padding(start = 6.dp))
+                        }
                     }
                 }
                 actions()
@@ -86,6 +97,7 @@ fun ItemCard(
                     contentDescription = null,
                     contentScale = ContentScale.Crop
                 )
+                if (badge != null) OfferBadge(badge, Modifier.align(Alignment.TopStart).padding(8.dp))
                 if (price != null) {
                     Text(
                         formatPrice(price),
@@ -112,4 +124,19 @@ fun ItemCard(
             }
         }
     }
+}
+
+// etiqueta de oferta: "-20 %"
+@Composable
+fun OfferBadge(text: String, modifier: Modifier = Modifier) {
+    val c = AppTheme.colors
+    Text(
+        text,
+        modifier = modifier
+            .clip(Radius.pill)
+            .background(c.success)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        style = MaterialTheme.typography.labelSmall,
+        color = c.onPrimary
+    )
 }

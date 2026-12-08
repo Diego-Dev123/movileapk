@@ -36,7 +36,14 @@ data class Product(
     @SerializedName("base_price") val basePrice: Double? = null,
     @SerializedName("tax_amount") val taxAmount: Double? = null,
     @SerializedName("applied_tax_rate") val appliedTaxRate: Double? = null,
-    @SerializedName("price_with_tax") val priceWithTax: Double? = null
+    @SerializedName("price_with_tax") val priceWithTax: Double? = null,
+    // oferta automática que se aplica hoy (del producto o de su categoría)
+    @SerializedName("active_offer_percent") val activeOfferPercent: Double? = null,
+    @SerializedName("active_offer_ends_at") val activeOfferEndsAt: String? = null,
+    // oferta configurada en el propio producto (editor del admin)
+    @SerializedName("offer_percent") val offerPercent: Double? = null,
+    @SerializedName("offer_start_at") val offerStartAt: String? = null,
+    @SerializedName("offer_end_at") val offerEndAt: String? = null
 
 ): Serializable {
     // El resultado viaja como argumento de una ruta de navegación: se codifica completo para que un
@@ -51,8 +58,17 @@ data class Product(
     // lo que paga el cliente hoy (con IVA; precio de preventa si aplica)
     val salePrice: Double get() = effectivePrice ?: priceWithTax ?: price
 
-    // precio normal con IVA (sin preventa): el "antes" tachado en preventas
+    // precio normal con IVA (sin preventa ni oferta): el "antes" tachado
     val listPrice: Double get() = priceWithTax ?: price
+
+    // hay rebaja visible (oferta o preventa más barata): se muestra el precio normal tachado
+    val hasDiscount: Boolean get() = salePrice + 0.5 < listPrice
+
+    // "-20 %" para la insignia; solo con oferta automática vigente
+    val offerBadge: String?
+        get() = activeOfferPercent?.takeIf { it > 0 && hasDiscount }?.let {
+            "-" + (if (it % 1.0 == 0.0) it.toInt().toString() else it.toString()) + " %"
+        }
 
     val isSoldOut: Boolean
         get() = when {

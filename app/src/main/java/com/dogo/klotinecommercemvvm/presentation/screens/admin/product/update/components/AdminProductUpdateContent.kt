@@ -28,6 +28,8 @@ import com.dogo.klotinecommercemvvm.presentation.components.NeuDateTimeField
 import com.dogo.klotinecommercemvvm.presentation.components.NeuListRow
 import com.dogo.klotinecommercemvvm.presentation.components.NeuSheet
 import com.dogo.klotinecommercemvvm.presentation.components.NeuTextField
+import com.dogo.klotinecommercemvvm.presentation.screens.admin.offer.OfferRow
+import com.dogo.klotinecommercemvvm.presentation.screens.admin.offer.OfferSheet
 import com.dogo.klotinecommercemvvm.presentation.components.SectionHeader
 import com.dogo.klotinecommercemvvm.presentation.components.Tone
 import com.dogo.klotinecommercemvvm.presentation.screens.admin.product.components.ProductForm
@@ -88,10 +90,19 @@ fun AdminProductUpdateContent(paddingValues: PaddingValues, vm: AdminProductUpda
                 tone = Tone.Accent,
                 onClick = { vm.showLaunch = true }
             )
+            OfferRow(vm.offer)
         }
     )
 
     if (vm.showLaunch) LaunchSheet(vm)
+    if (vm.offer.visible) OfferSheet(
+        vm.offer,
+        note = "El descuento se aplica solo durante las fechas que elijas: el cliente ve el precio normal tachado y el nuevo. " +
+                "Los cupones siguen funcionando y se calculan sobre el precio con oferta. Si la categoría también tiene oferta, se usa la mayor.",
+        preview = vm.offerPreview,
+        onSave = { vm.saveOffer() },
+        onRemove = { vm.saveOffer(remove = true) }
+    )
 }
 
 @Composable
@@ -110,7 +121,7 @@ private fun LaunchSheet(vm: AdminProductUpdateViewModel) {
             NeuDateTimeField("Fin de preventa", vm.presaleEnd, { vm.presaleEnd = it })
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 NeuTextField(vm.presalePrice, { vm.presalePrice = it.filter(Char::isDigit) }, Modifier.weight(1f),
-                    label = "Precio preventa sin IVA", keyboardType = KeyboardType.Number, maxLength = 12)
+                    label = "Precio preventa sin IVA", keyboardType = KeyboardType.Number, maxLength = 12, money = true)
                 NeuTextField(vm.presaleLimit, { vm.presaleLimit = it.filter(Char::isDigit) }, Modifier.weight(1f),
                     label = "Cupo (unidades)", keyboardType = KeyboardType.Number, maxLength = 6)
             }

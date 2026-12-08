@@ -30,6 +30,8 @@ interface PostSaleRepository {
     suspend fun savePickupPoint(point: PickupPoint): Resource<PickupPoint>
     suspend fun launches(): Resource<List<Product>>
     suspend fun configureLaunch(productId: String, config: LaunchConfig): Resource<Product>
+    suspend fun productOffer(productId: String, config: OfferConfig): Resource<Product>
+    suspend fun categoryOffer(categoryId: String, config: OfferConfig): Resource<Category>
     suspend fun reminders(): Resource<List<Long>>
     suspend fun setReminder(productId: String, on: Boolean): Resource<Unit>
 }

@@ -177,6 +177,13 @@ data class LaunchConfig(
     @SerializedName("presale_ships_at") val presaleShipsAt: String? = null
 )
 
+// oferta automática de un producto o categoría; todo null = quitarla
+data class OfferConfig(
+    @SerializedName("offer_percent") val percent: Double? = null,
+    @SerializedName("offer_start_at") val startAt: String? = null,
+    @SerializedName("offer_end_at") val endAt: String? = null
+)
+
 data class ConfirmPickupRequest(
     @SerializedName("payload") val payload: String? = null,
     @SerializedName("order_id") val orderId: String? = null,

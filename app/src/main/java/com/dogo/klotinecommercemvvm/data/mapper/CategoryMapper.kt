@@ -10,7 +10,10 @@ fun CategoryEntity.toCategory(): Category{
         id = id,
         name = name,
         description = description,
-        image = ImageUrl.normalize(image)
+        image = ImageUrl.normalize(image),
+        offerPercent = offerPercent,
+        offerStartAt = offerStartAt,
+        offerEndAt = offerEndAt
     )
 }
 
@@ -19,6 +22,9 @@ fun Category.toCategoryEntity(): CategoryEntity{
         id = id ?: "",
         name = name,
         description = description,
-        image = ImageUrl.normalize(image) ?: ""
+        image = ImageUrl.normalize(image) ?: "",
+        offerPercent = offerPercent,
+        offerStartAt = offerStartAt,
+        offerEndAt = offerEndAt
     )
 }

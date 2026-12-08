@@ -189,6 +189,7 @@ fun RefundDialog(maxAmount: Double, working: Boolean, onConfirm: (Double, String
             onValueChange = { amountText = it.filter { ch -> ch.isDigit() } },
             label = "Monto (máx. ${formatPrice(maxAmount)})",
             keyboardType = KeyboardType.Number,
+            money = true,
             errorText = amountError,
             maxLength = 12
         )

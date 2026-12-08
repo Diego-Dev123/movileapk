@@ -133,11 +133,12 @@ private fun CouponForm(initial: Coupon, vm: CouponsViewModel) {
             NeuTextField(description, { description = it.take(120) }, label = "Descripción (opcional)")
             NeuSegmented(listOf("PERCENT", "FIXED"), type, { if (it == "PERCENT") "Porcentaje" else "Valor fijo" }, { type = it }, Modifier.fillMaxWidth())
             NeuTextField(value, { value = it.filter(Char::isDigit).take(9) },
-                label = if (type == "PERCENT") "Porcentaje (1-100)" else "Valor en pesos", keyboardType = KeyboardType.Number, errorText = percentError)
+                label = if (type == "PERCENT") "Porcentaje (1-100)" else "Valor en pesos", keyboardType = KeyboardType.Number, errorText = percentError,
+                money = type != "PERCENT")
             if (type == "PERCENT") NeuTextField(maxDiscount, { maxDiscount = it.filter(Char::isDigit).take(9) },
-                label = "Tope del descuento (opcional)", keyboardType = KeyboardType.Number)
+                label = "Tope del descuento (opcional)", keyboardType = KeyboardType.Number, money = true)
             NeuTextField(minPurchase, { minPurchase = it.filter(Char::isDigit).take(9) },
-                label = "Compra mínima (opcional)", keyboardType = KeyboardType.Number)
+                label = "Compra mínima (opcional)", keyboardType = KeyboardType.Number, money = true)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 NeuTextField(maxUses, { maxUses = it.filter(Char::isDigit).take(6) }, Modifier.weight(1f),
                     label = "Usos totales", keyboardType = KeyboardType.Number)

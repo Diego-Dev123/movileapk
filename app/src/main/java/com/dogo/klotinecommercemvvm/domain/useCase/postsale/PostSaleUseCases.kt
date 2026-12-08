@@ -4,6 +4,7 @@ import com.dogo.klotinecommercemvvm.domain.model.ApproveReturnRequest
 import com.dogo.klotinecommercemvvm.domain.model.ConfirmPickupRequest
 import com.dogo.klotinecommercemvvm.domain.model.CreateReturnRequest
 import com.dogo.klotinecommercemvvm.domain.model.LaunchConfig
+import com.dogo.klotinecommercemvvm.domain.model.OfferConfig
 import com.dogo.klotinecommercemvvm.domain.model.PickupPoint
 import com.dogo.klotinecommercemvvm.domain.repository.PostSaleRepository
 import java.io.File
@@ -36,6 +37,8 @@ class PostSaleUseCases(private val repository: PostSaleRepository) {
     suspend fun savePickupPoint(point: PickupPoint) = repository.savePickupPoint(point)
     suspend fun launches() = repository.launches()
     suspend fun configureLaunch(productId: String, config: LaunchConfig) = repository.configureLaunch(productId, config)
+    suspend fun productOffer(productId: String, config: OfferConfig) = repository.productOffer(productId, config)
+    suspend fun categoryOffer(categoryId: String, config: OfferConfig) = repository.categoryOffer(categoryId, config)
     suspend fun reminders() = repository.reminders()
     suspend fun setReminder(productId: String, on: Boolean) = repository.setReminder(productId, on)
 }

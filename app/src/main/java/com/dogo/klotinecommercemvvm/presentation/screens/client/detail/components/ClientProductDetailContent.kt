@@ -143,13 +143,36 @@ fun ClientProductDetailContent(
                         fontSize = 22.sp,
                         color = AppTheme.colors.textPrimary
                     )
-                    Text(
-                        modifier = Modifier.padding(top = 4.dp),
-                        text = formatPrice(unitPrice),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = AppTheme.colors.primary
-                    )
+                    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = formatPrice(unitPrice),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp,
+                            color = AppTheme.colors.primary
+                        )
+                        // oferta automática o preventa: precio normal tachado
+                        if (vm.product.hasDiscount) {
+                            Text(
+                                text = formatPrice(vm.product.listPrice),
+                                modifier = Modifier.padding(start = 8.dp),
+                                fontSize = 15.sp,
+                                color = AppTheme.colors.textTertiary,
+                                textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
+                            )
+                        }
+                        vm.product.offerBadge?.let {
+                            com.dogo.klotinecommercemvvm.presentation.components.OfferBadge(it, Modifier.padding(start = 8.dp))
+                        }
+                    }
+                    if (vm.product.offerBadge != null) {
+                        val ends = com.dogo.klotinecommercemvvm.presentation.util.parseServerDate(vm.product.activeOfferEndsAt)
+                        Text(
+                            if (ends != null) "Oferta válida hasta el ${com.dogo.klotinecommercemvvm.presentation.util.formatShortDateTime(ends)}"
+                            else "Oferta por tiempo limitado",
+                            fontSize = 13.sp,
+                            color = AppTheme.colors.success
+                        )
+                    }
                     vm.reviews?.takeIf { it.count > 0 }?.let { r ->
                         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             com.dogo.klotinecommercemvvm.presentation.components.Stars(r.average)

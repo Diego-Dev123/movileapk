@@ -39,7 +39,10 @@ class DeviceLocationDataSourceImpl(private val context: Context) : DeviceLocatio
         return try {
             // con permiso aproximado se pide precisión equilibrada: alta precisión no está disponible
             val priority = if (precise) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY
-            val location = withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
+            // una posición de hace segundos y precisa sirve igual que una nueva y llega al instante
+            // (el GPS puede tardar varios segundos en entregar una lectura nueva)
+            val recent = runCatching { fusedClient.lastLocation.await() }.getOrNull()?.takeIf { it.isFreshAndPrecise() }
+            val location = recent ?: withTimeoutOrNull(LOCATION_TIMEOUT_MS) {
                 fusedClient.getCurrentLocation(priority, tokenSource.token).await()
             } ?: fusedClient.lastLocation.await()
             location?.let {
@@ -60,12 +63,19 @@ class DeviceLocationDataSourceImpl(private val context: Context) : DeviceLocatio
         }
     }
 
+    private fun android.location.Location.isFreshAndPrecise(): Boolean {
+        val ageMs = (android.os.SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos) / 1_000_000
+        return ageMs in 0..RECENT_LOCATION_MAX_AGE_MS && hasAccuracy() && accuracy <= RECENT_LOCATION_MAX_ACCURACY_M
+    }
+
     private fun isGranted(permission: String) =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
     private companion object {
         const val TAG = "DeviceLocation"
         const val LOCATION_TIMEOUT_MS = 15_000L
+        const val RECENT_LOCATION_MAX_AGE_MS = 60_000L
+        const val RECENT_LOCATION_MAX_ACCURACY_M = 50f
         // más allá de esto el punto no sirve para ubicar una casa: se pide al usuario ajustar el marcador
         const val APPROXIMATE_ACCURACY_M = 150f
     }

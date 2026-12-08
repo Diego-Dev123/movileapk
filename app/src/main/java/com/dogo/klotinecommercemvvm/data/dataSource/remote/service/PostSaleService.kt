@@ -94,6 +94,12 @@ interface PostSaleService {
     @PUT("products/{id}/launch")
     suspend fun configureLaunch(@Path("id") productId: String, @Body config: LaunchConfig): Response<Product>
 
+    @PUT("products/{id}/offer")
+    suspend fun productOffer(@Path("id") productId: String, @Body config: OfferConfig): Response<Product>
+
+    @PUT("categories/{id}/offer")
+    suspend fun categoryOffer(@Path("id") categoryId: String, @Body config: OfferConfig): Response<Category>
+
     @GET("reminders/ids")
     suspend fun reminders(): Response<List<Long>>
 

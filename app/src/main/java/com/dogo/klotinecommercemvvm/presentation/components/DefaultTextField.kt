@@ -28,7 +28,8 @@ fun DefaultTextField(
     onDone: (() -> Unit)? = null,
     //ícono al final del campo (p. ej. borrar o un indicador de carga); no se usa en los campos de contraseña
     trailingIcon: (@Composable () -> Unit)? = null,
-    placeholder: String? = null
+    placeholder: String? = null,
+    money: Boolean = false
 ) {
     NeuTextField(
         value = value,
@@ -44,6 +45,7 @@ fun DefaultTextField(
         keyboardType = keyboardType,
         imeAction = if (imeAction == ImeAction.Default) (if (singleLine || hideText) ImeAction.Next else ImeAction.Default) else imeAction,
         capitalization = capitalization,
-        onDone = onDone
+        onDone = onDone,
+        money = money
     )
 }

@@ -24,7 +24,9 @@ fun ProductEntity.toProduct(): Product {
         presaleEndAt = presaleEndAt,
         presaleLeft = presaleLeft,
         priceWithTax = priceWithTax,
-        appliedTaxRate = appliedTaxRate
+        appliedTaxRate = appliedTaxRate,
+        activeOfferPercent = activeOfferPercent,
+        activeOfferEndsAt = activeOfferEndsAt
     )
 }
 
@@ -46,6 +48,8 @@ fun Product.toProductEntity(): ProductEntity {
         presaleEndAt = presaleEndAt,
         presaleLeft = presaleLeft,
         priceWithTax = priceWithTax,
-        appliedTaxRate = appliedTaxRate
+        appliedTaxRate = appliedTaxRate,
+        activeOfferPercent = activeOfferPercent,
+        activeOfferEndsAt = activeOfferEndsAt
     )
 }

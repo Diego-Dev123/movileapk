@@ -535,7 +535,7 @@ class ClientAddressFormViewModel @Inject constructor(
 
         private const val MIN_QUERY_LENGTH = 3
         private const val MAX_SUGGESTIONS = 5
-        private const val SEARCH_DEBOUNCE_MS = 600L
+        private const val SEARCH_DEBOUNCE_MS = 450L
         private const val REVERSE_DELAY_MS = 700L
         private const val MIN_MOVE_METERS = 5.0
         private const val MAX_KM_FROM_MUNICIPALITY = 30.0
