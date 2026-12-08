@@ -5,9 +5,17 @@ Aplicación Android de comercio electrónico con dos perfiles: **cliente** (expl
 https://github.com/Diego-Dev123/movileapk/blob/main/img.png
 ## Descargar Ecomapp
 
-Prueba la versión beta de Ecomapp para Android.
+## Descargar DievApp
 
-[![Descargar APK](https://img.shields.io/badge/Descargar_APK-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Diego-Dev123/movileapk/releases/download/v1.0.0-beta/Ecomapp-v1.0-beta.apk)
+Prueba la primera versión beta de DievApp para Android.
+
+[![Descargar APK](https://img.shields.io/badge/Descargar_APK-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Diego-Dev123/movileapk/releases/download/v1.0.0-beta/DievApp_V1.0beta.apk)
+
+- Versión: 1.0 Beta
+- Tamaño: 71.7 MB
+- Plataforma: Android
+
+> Aplicación en fase de pruebas.
 
 > Versión beta. Disponible para dispositivos Android.
 
