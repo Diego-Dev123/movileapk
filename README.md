@@ -1,8 +1,15 @@
 # KlotinEcommerceMVVM
 
+
 Aplicación Android de comercio electrónico con dos perfiles: **cliente** (explora el catálogo) y **administrador** (gestiona categorías y productos). Está hecha con Kotlin y Jetpack Compose, siguiendo una arquitectura MVVM por capas.
 https://github.com/Diego-Dev123/movileapk/blob/main/img.png
+## Descargar Ecomapp
 
+Prueba la versión beta de Ecomapp para Android.
+
+[![Descargar APK](https://img.shields.io/badge/Descargar_APK-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Diego-Dev123/movileapk/releases/download/v1.0.0-beta/Ecomapp-v1.0-beta.apk)
+
+> Versión beta. Disponible para dispositivos Android.
 
 ## Funcionalidades
 
